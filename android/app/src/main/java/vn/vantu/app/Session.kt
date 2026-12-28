@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 enum class Step { NEW, PICK_MEANING, PICK_WORD, TYPE, FLIP }
+/** Thẻ rời màn hình theo hướng nào: thuộc, đã biết sẵn, hay trở lại chồng bài. */
+enum class Exit { DONE, KNOWN, BACK }
 enum class Phase { ASK, REVEALED, RIGHT, WRONG, END }
 
 /** Một lượt học 20 từ mới hoặc ôn tối đa 40 từ. */
@@ -15,6 +17,8 @@ class Session private constructor(private val dict: Dictionary, private val stor
     private val queue = ArrayDeque<Item>()
     private val spare = ArrayDeque<Word>()
     val wrong = LinkedHashSet<Word>()
+    val gained = ArrayList<Word>()
+    var exit = Exit.DONE; private set
     var total = 0; private set
     var done = 0; private set
     var added = 0; private set
@@ -55,6 +59,7 @@ class Session private constructor(private val dict: Dictionary, private val stor
 
     private fun advance(ok: Boolean) {
         val item = queue.removeFirst()
+        exit = if (ok) Exit.DONE else Exit.BACK
         if (ok) done++ else { wrong += item.word; queue.add(minOf(3, queue.size), item) }
         show()
     }
@@ -64,6 +69,7 @@ class Session private constructor(private val dict: Dictionary, private val stor
     fun alreadyKnown() {
         if (phase != Phase.ASK || step != Step.NEW) return
         val w = word
+        exit = Exit.KNOWN
         store.set(w, KNOWN_BOX)
         known++
         val next = if (known <= 60) spare.removeFirstOrNull() else null
@@ -94,7 +100,7 @@ class Session private constructor(private val dict: Dictionary, private val stor
     private fun settle(ok: Boolean) {
         val w = word
         if (step == Step.PICK_MEANING) { if (store.mark(w) == null) store.set(w, 0) }
-        else if (ok) { store.set(w, 1); added++ }
+        else if (ok) { store.set(w, 1); added++; gained += w }
         else store.set(w, 0)
         phase = if (ok) Phase.RIGHT else Phase.WRONG
     }

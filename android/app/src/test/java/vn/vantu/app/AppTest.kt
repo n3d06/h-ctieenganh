@@ -115,7 +115,7 @@ class AppTest {
         val buzzes = mutableListOf<Buzz>()
         val m = AppModel(dict, store(), { i, _ -> said += dict.words[i].text }, {}, { buzzes += it })
         ui.setContent { AppTheme { App(m) } }
-        ui.onNodeWithText("Còn 334 từ mới hôm nay").assertExists(); shot("today$suffix")
+        ui.onNodeWithText("334").assertExists(); ui.onNodeWithText("từ mới còn lại hôm nay").assertExists(); shot("today$suffix")
         ui.onNodeWithText("Học 20 từ tiếp theo").performClick()
         ui.onNodeWithText("Từ mới").assertExists(); shot("new$suffix")
         assertEquals(listOf("you"), said)
@@ -146,6 +146,48 @@ class AppTest {
         ui.runOnIdle { m.buzz(Buzz.TAP) }
         assertEquals(n, buzzes.size)
     }
+
+    private fun motion(suffix: String) {
+        day = LocalDate.now().minusDays(2)
+        val st = store()
+        repeat(17) { finishLesson(st) }
+        day = day.plusDays(1); repeat(8) { finishLesson(st) }
+        day = day.plusDays(1); finishLesson(st)
+        val m = AppModel(dict, st, { _, _ -> }, {}, {})
+        ui.setContent { AppTheme { App(m) } }
+        ui.waitForIdle(); shot("days$suffix")
+        ui.runOnIdle { m.review(dict.words) }
+        val first = m.session!!.word
+        ui.onNodeWithText(first.meaning).assertDoesNotExist()
+        ui.onNodeWithText("Xem nghĩa").performClick()
+        ui.onNodeWithText(first.meaning).assertExists(); shot("flip$suffix")
+        // thẻ cũ đang bay đi thì vẫn giữ nội dung cũ
+        ui.mainClock.autoAdvance = false
+        ui.onNodeWithText("Nhớ").performClick()
+        ui.mainClock.advanceTimeBy(160)
+        ui.onNodeWithText(first.text).assertExists()
+        ui.onNodeWithText(m.session!!.word.text).assertExists()
+        ui.mainClock.autoAdvance = true
+        ui.waitForIdle()
+        ui.onNodeWithText(first.text).assertDoesNotExist()
+        ui.onNodeWithText("1/40").assertExists()
+        ui.runOnIdle { m.closeSession(); m.learn(dict.words); val s = m.session!!; while (s.phase != Phase.END) when (s.step) { Step.NEW -> s.study(); Step.TYPE -> { s.type(s.word.text); s.next() }; else -> { s.choose(s.options.indexOf(s.word)); s.next() } } }
+        ui.onNodeWithText("Từ vừa học").assertExists(); shot("finish$suffix")
+        ui.onNodeWithText("Học tiếp").performClick()
+        ui.onNodeWithText("0/60").assertExists()
+        ui.onNodeWithText("Biết rồi").performClick()
+        ui.onNodeWithText("0/60").assertExists()
+        ui.onNodeWithText("Thoát").performClick()
+        ui.onNodeWithText("Lịch học").assertExists()
+        ui.runOnIdle { m.topic = "anuong"; m.tab = Tab.TOPICS }
+        ui.runOnIdle { ui.activity.onBackPressedDispatcher.onBackPressed() }
+        ui.onNodeWithText("49 chủ đề").assertExists()
+        ui.runOnIdle { ui.activity.onBackPressedDispatcher.onBackPressed() }
+        ui.onNodeWithText("Lịch học").assertExists()
+    }
+
+    @Test fun motionLight() = motion("")
+    @Test @Config(qualifiers = "w360dp-h720dp-night-xhdpi", fontScale = 1.3f) fun motionDark() = motion("-dark")
 
     private fun finishLessonUntilTyping(m: AppModel): Session {
         val s = Session.learn(dict, m.store, dict.words)!!
