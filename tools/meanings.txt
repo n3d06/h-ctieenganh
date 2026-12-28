@@ -1,0 +1,1593 @@
+you|pronoun|bạn, anh, chị, các bạn
+be|verb|thì, là, ở
+i|pronoun|tôi, mình
+the|determiner|(mạo từ xác định) cái, con… đó
+a|determiner|một
+an|determiner|một (trước nguyên âm)
+and|conjunction|và
+of|preposition|của; về
+do|verb|làm
+what|pronoun|gì, cái gì
+me|pronoun|tôi, mình (tân ngữ)
+we|pronoun|chúng ta, chúng tôi
+go|verb|đi
+no|determiner|không
+all|determiner|tất cả, mọi
+so|adverb|vì vậy; rất, quá
+they|pronoun|họ, chúng nó
+as|preposition|như; với tư cách là; khi
+think|verb|nghĩ, suy nghĩ
+right|adjective|đúng; bên phải
+there|adverb|ở đó, đằng kia
+will|auxiliary|sẽ
+can|auxiliary|có thể
+her|pronoun|cô ấy, bà ấy (tân ngữ); của cô ấy
+him|pronoun|anh ấy, ông ấy (tân ngữ)
+if|conjunction|nếu
+who|pronoun|ai; người mà
+yeah|interjection|ừ, vâng
+how|adverb|như thế nào, làm sao
+good|adjective|tốt, hay, giỏi
+come|verb|đến, tới
+one|numeral|một
+would|auxiliary|sẽ (trong giả định, lời mời lịch sự)
+could|auxiliary|có thể (quá khứ, lịch sự)
+should|auxiliary|nên
+must|auxiliary|phải
+may|auxiliary|có thể, có lẽ
+might|auxiliary|có thể, có lẽ (ít chắc chắn)
+until|preposition|cho đến khi
+out|adverb|ra ngoài, ở ngoài
+guy|noun|anh chàng, gã
+any|determiner|bất kỳ, nào
+anything|pronoun|bất cứ điều gì
+around|preposition|quanh, xung quanh; khoảng
+away|adverb|đi xa, rời khỏi; cách xa
+lot|noun|nhiều; lô đất
+mom|noun|mẹ
+nobody|pronoun|không ai
+worth|adjective|đáng giá, đáng
+across|preposition|ngang qua, bên kia
+though|conjunction|mặc dù; tuy nhiên
+along|preposition|dọc theo
+sick|adjective|ốm, bệnh; chán ngấy
+wonderful|adjective|tuyệt vời
+outside|preposition|bên ngoài
+accord|noun|hiệp định; sự hòa hợp
+however|adverb|tuy nhiên
+frank|adjective|thẳng thắn
+cost|noun|chi phí; có giá là
+consider|verb|cân nhắc, xem xét
+fault|noun|lỗi, khuyết điểm
+darling|noun|anh yêu, em yêu, cưng
+mess|noun|mớ hỗn độn, sự bừa bộn
+alright|adjective|ổn, được
+chief|noun|người đứng đầu, sếp; chính
+buddy|noun|bạn thân, anh bạn
+within|preposition|trong vòng, trong phạm vi
+relax|verb|thư giãn
+appreciate|verb|cảm kích, trân trọng
+further|adverb|xa hơn, thêm nữa
+dude|noun|anh bạn, ông bạn (thân mật)
+store|noun|cửa hàng; cất giữ
+careful|adjective|cẩn thận
+calm|adjective|bình tĩnh, yên tĩnh
+personal|adjective|cá nhân, riêng tư
+owe|verb|nợ
+spot|noun|chỗ, điểm; vết đốm
+tire|noun|lốp xe
+pop|verb|nổ bốp; nhạc pop
+freak|noun|kẻ lập dị; phát hoảng (freak out)
+firm|noun|công ty, hãng; chắc chắn
+grace|noun|sự duyên dáng, ân huệ
+trick|noun|mẹo, trò lừa
+scream|verb|la hét, gào thét
+access|noun|quyền truy cập, lối vào
+settle|verb|giải quyết; định cư, ổn định
+manage|verb|quản lý; xoay xở được
+damage|noun|thiệt hại, hư hại
+sweetie|noun|cưng, người yêu dấu
+usually|adverb|thường, thường xuyên
+available|adjective|có sẵn; rảnh
+learned|adjective|uyên bác, có học thức
+ridiculous|adjective|nực cười, lố bịch
+possibly|adverb|có thể, có lẽ
+lately|adverb|gần đây, dạo này
+photo|noun|bức ảnh
+launch|verb|ra mắt; phóng (tên lửa)
+upon|preposition|trên, lên trên; ngay khi
+camp|noun|trại; cắm trại
+grand|adjective|lớn, hoành tráng
+apparently|adverb|hình như, có vẻ như
+supply|noun|nguồn cung; cung cấp
+senior|adjective|cấp cao; lớn tuổi hơn
+horrible|adjective|kinh khủng, tồi tệ
+federal|adjective|(thuộc) liên bang
+feature|noun|đặc điểm, tính năng
+comfortable|adjective|thoải mái, dễ chịu
+benefit|noun|lợi ích
+professional|adjective|chuyên nghiệp
+simply|adverb|đơn giản là, chỉ là
+natural|adjective|tự nhiên
+dumb|adjective|ngu ngốc
+operate|verb|vận hành; phẫu thuật
+direct|adjective|trực tiếp; chỉ đạo
+crack|noun|vết nứt; làm nứt
+rush|verb|vội vã, lao nhanh
+purchase|verb|mua; việc mua hàng
+whoever|pronoun|bất cứ ai
+identify|verb|nhận dạng, xác định
+charm|noun|sự quyến rũ, nét duyên
+recognize|verb|nhận ra; công nhận
+jerk|noun|kẻ đáng ghét; giật mạnh
+towards|preposition|về phía, hướng tới
+affect|verb|ảnh hưởng đến
+additional|adjective|thêm, bổ sung
+affair|noun|chuyện, vụ việc; ngoại tình
+rough|adjective|thô ráp; khó khăn; phác thảo
+respond|verb|trả lời, phản hồi
+review|noun|bài đánh giá; xem lại, ôn tập
+spread|verb|lan rộng; trải ra
+ground|noun|mặt đất
+terrific|adjective|tuyệt vời
+regular|adjective|đều đặn, thường xuyên; thông thường
+below|preposition|bên dưới
+gain|verb|đạt được, tăng thêm
+truly|adverb|thực sự, chân thành
+accuse|verb|buộc tội, tố cáo
+skill|noun|kỹ năng
+whenever|conjunction|bất cứ khi nào
+separate|adjective|riêng biệt; tách ra
+treatment|noun|sự điều trị; cách đối xử
+interrupt|verb|ngắt lời, làm gián đoạn
+obvious|adjective|rõ ràng, hiển nhiên
+excite|verb|làm phấn khích
+cast|noun|dàn diễn viên; ném, quăng
+honestly|adverb|thành thật mà nói
+appointment|noun|cuộc hẹn
+advance|noun|sự tiến bộ; tiến lên
+fantastic|adjective|tuyệt vời
+confuse|verb|làm bối rối; nhầm lẫn
+appeal|noun|sức hấp dẫn; lời kêu gọi; kháng cáo
+cab|noun|xe taxi; buồng lái
+peg|noun|cái móc, cái chốt
+spare|adjective|dự phòng, rảnh rỗi; dành ra
+familiar|adjective|quen thuộc
+mate|noun|bạn, bạn đời
+indeed|adverb|quả thật, thực vậy
+badly|adverb|tệ, dở; rất (cần, muốn)
+directly|adverb|trực tiếp, thẳng
+regard|verb|coi là, xem như; sự quan tâm
+maintain|verb|duy trì, bảo dưỡng
+executive|noun|giám đốc điều hành
+fancy|adjective|sang trọng, cầu kỳ; thích
+particular|adjective|cụ thể, đặc biệt
+assault|noun|vụ hành hung, cuộc tấn công
+ensure|verb|đảm bảo
+clearly|adverb|rõ ràng
+estate|noun|bất động sản, điền trang; di sản
+whom|pronoun|ai, người mà (tân ngữ)
+locate|verb|xác định vị trí, đặt ở
+mental|adjective|(thuộc) tinh thần, tâm thần
+conduct|verb|tiến hành; hạnh kiểm
+currently|adverb|hiện tại, hiện nay
+vice|noun|thói xấu, tệ nạn; phó
+desperate|adjective|tuyệt vọng; khao khát
+fortune|noun|gia tài; vận may
+meanwhile|adverb|trong khi đó
+skip|verb|bỏ qua; nhảy chân sáo
+pathetic|adjective|thảm hại, đáng thương
+recall|verb|nhớ lại; thu hồi
+pitch|noun|cú ném; bài thuyết trình chào hàng; cao độ
+determine|verb|xác định, quyết định
+mostly|adverb|chủ yếu, phần lớn
+establish|verb|thành lập, thiết lập
+joy|noun|niềm vui
+elevator|noun|thang máy
+balance|noun|sự cân bằng; số dư
+associate|verb|liên kết, liên tưởng; cộng sự
+bang|noun|tiếng nổ lớn; đập mạnh
+throughout|preposition|khắp, suốt
+trail|noun|đường mòn; dấu vết
+comfort|noun|sự thoải mái; an ủi
+assure|verb|cam đoan, trấn an
+decent|adjective|tử tế, tươm tất
+squad|noun|đội, tổ
+specific|adjective|cụ thể
+refer|verb|nhắc đến; tham khảo; giới thiệu
+highly|adverb|rất, hết sức
+indicate|verb|chỉ ra, cho thấy
+basically|adverb|về cơ bản
+contest|noun|cuộc thi
+gorgeous|adjective|lộng lẫy, tuyệt đẹp
+multiple|adjective|nhiều
+ashamed|adjective|xấu hổ, hổ thẹn
+commitment|noun|sự cam kết, tận tâm
+snap|verb|gãy tách; búng tay; chụp nhanh
+capable|adjective|có khả năng
+contain|verb|chứa, bao gồm
+penny|noun|đồng xu
+transport|noun|sự vận chuyển, giao thông
+flash|noun|tia sáng lóe; đèn flash
+critical|adjective|quan trọng, then chốt; hay phê phán
+stare|verb|nhìn chằm chằm
+exact|adjective|chính xác
+bout|noun|trận đấu; đợt, cơn (bệnh)
+emotional|adjective|(thuộc) cảm xúc, dễ xúc động
+pierce|verb|đâm thủng, xỏ lỗ
+toss|verb|tung, ném nhẹ
+wreck|noun|xác tàu, xe hỏng; phá hỏng
+troop|noun|quân lính; đoàn
+alert|adjective|cảnh giác, tỉnh táo; cảnh báo
+surely|adverb|chắc chắn
+proceed|verb|tiếp tục, tiến hành
+creep|verb|bò, rón rén; kẻ đáng sợ
+rude|adjective|thô lỗ
+testify|verb|làm chứng
+broad|adjective|rộng
+terribly|adverb|vô cùng, khủng khiếp
+occasion|noun|dịp
+manner|noun|cách thức; cách cư xử
+proper|adjective|đúng cách, phù hợp
+flip|verb|lật, búng
+attract|verb|thu hút
+bump|verb|va, đụng; chỗ sưng
+frankly|adverb|thẳng thắn mà nói
+tap|verb|gõ nhẹ; vòi nước
+inspire|verb|truyền cảm hứng
+brief|adjective|ngắn gọn
+compete|verb|cạnh tranh, thi đấu
+destiny|noun|định mệnh
+unusual|adjective|khác thường
+entirely|adverb|hoàn toàn
+ease|noun|sự dễ dàng; làm dịu
+golden|adjective|bằng vàng, vàng óng
+beast|noun|con thú, quái thú
+expose|verb|phơi bày, để lộ
+impressive|adjective|ấn tượng
+flesh|noun|thịt, da thịt
+chuck|verb|quăng, ném
+naturally|adverb|một cách tự nhiên, đương nhiên
+equal|adjective|bằng nhau, bình đẳng
+marine|adjective|(thuộc) biển; lính thủy đánh bộ
+carefully|adverb|một cách cẩn thận
+prom|noun|dạ hội cuối cấp
+routine|noun|thói quen hằng ngày
+pose|verb|tạo dáng; đặt ra (vấn đề)
+annual|adjective|hằng năm
+scheme|noun|kế hoạch; âm mưu
+tag|noun|nhãn, thẻ
+shove|verb|xô đẩy
+awfully|adverb|vô cùng, hết sức
+pattern|noun|mẫu, hoa văn; khuôn mẫu
+possession|noun|sự sở hữu; tài sản
+uncomfortable|adjective|khó chịu, không thoải mái
+massive|adjective|to lớn, đồ sộ
+basic|adjective|cơ bản
+shrink|verb|co lại, thu nhỏ
+foster|verb|nuôi dưỡng, thúc đẩy; nhận nuôi tạm
+scout|noun|trinh sát; hướng đạo sinh
+proposal|noun|lời đề nghị; lời cầu hôn
+lad|noun|chàng trai, cậu bé
+deeply|adverb|sâu sắc
+chamber|noun|căn phòng, buồng
+counsel|noun|lời khuyên; luật sư
+celebration|noun|lễ kỷ niệm, sự ăn mừng
+prior|adjective|trước, ưu tiên
+effective|adjective|hiệu quả
+exhaust|verb|làm kiệt sức; khí thải
+lean|verb|dựa, nghiêng; gầy, nạc
+initial|adjective|ban đầu
+violent|adjective|bạo lực, dữ dội
+suspicious|adjective|đáng ngờ; nghi ngờ
+highlight|noun|điểm nổi bật; làm nổi bật
+minor|adjective|nhỏ, thứ yếu; trẻ vị thành niên
+walker|noun|người đi bộ
+assign|verb|giao việc, phân công
+native|adjective|bản xứ, bản địa
+expense|noun|chi phí
+interfere|verb|can thiệp, xen vào
+convention|noun|hội nghị; quy ước
+injure|verb|làm bị thương
+examine|verb|kiểm tra, khám
+pursue|verb|theo đuổi
+gross|adjective|kinh tởm; tổng (trước thuế)
+combat|noun|trận chiến
+pile|noun|chồng, đống
+combine|verb|kết hợp
+sustain|verb|duy trì; chịu đựng
+compromise|noun|sự thỏa hiệp
+capacity|noun|sức chứa; năng lực
+acknowledge|verb|thừa nhận
+ordinary|adjective|bình thường
+importance|noun|tầm quan trọng
+react|verb|phản ứng
+obsess|verb|ám ảnh
+overall|adjective|tổng thể, nhìn chung
+awkward|adjective|lúng túng, khó xử
+appropriate|adjective|thích hợp
+pace|noun|nhịp độ, tốc độ
+deed|noun|hành động, việc làm; chứng thư
+pat|verb|vỗ nhẹ
+attach|verb|gắn, đính kèm
+severe|adjective|nghiêm trọng, khắc nghiệt
+permanent|adjective|vĩnh viễn, lâu dài
+profile|noun|hồ sơ; góc nghiêng
+shortly|adverb|sớm, chẳng bao lâu
+suspend|verb|đình chỉ; treo
+mount|verb|trèo lên; gắn lên; núi
+thus|adverb|do đó, như vậy
+waitress|noun|nữ phục vụ bàn
+haunt|verb|ám ảnh
+urgent|adjective|khẩn cấp
+whack|verb|đánh mạnh
+remark|noun|lời nhận xét
+conclude|verb|kết luận
+remarkable|adjective|đáng chú ý, phi thường
+filthy|adjective|bẩn thỉu
+liquor|noun|rượu mạnh
+household|noun|hộ gia đình
+superior|adjective|vượt trội, cao cấp hơn
+mob|noun|đám đông hỗn loạn
+lame|adjective|què; dở tệ
+essential|adjective|thiết yếu
+upper|adjective|phía trên, cao hơn
+expectation|noun|sự kỳ vọng
+hint|noun|gợi ý
+beside|preposition|bên cạnh
+wagon|noun|toa xe, xe kéo
+cycle|noun|chu kỳ; đạp xe
+emerge|verb|xuất hiện, nổi lên
+alongside|preposition|bên cạnh, cùng với
+eliminate|verb|loại bỏ
+internal|adjective|bên trong, nội bộ
+variety|noun|sự đa dạng; loại
+mobile|adjective|di động
+lawsuit|noun|vụ kiện
+doom|noun|sự diệt vong, số phận bi thảm
+foul|adjective|hôi thối; phạm lỗi
+define|verb|định nghĩa, xác định
+anticipate|verb|dự đoán, mong đợi
+closely|adverb|chặt chẽ, sát sao
+homicide|noun|tội giết người
+visual|adjective|(thuộc) thị giác
+execute|verb|thực hiện; xử tử
+raid|noun|cuộc đột kích
+perspective|noun|quan điểm, góc nhìn
+craft|noun|nghề thủ công
+corporation|noun|tập đoàn, công ty lớn
+adore|verb|yêu mến, tôn thờ
+tub|noun|bồn, chậu
+contribution|noun|sự đóng góp
+seize|verb|chộp lấy, tịch thu
+neat|adjective|gọn gàng; hay ho
+scan|verb|quét, xem lướt
+halfway|adverb|nửa chừng, giữa đường
+sponsor|noun|nhà tài trợ
+resolve|verb|giải quyết; quyết tâm
+temper|noun|tính khí, cơn nóng giận
+appoint|verb|bổ nhiệm
+underground|adjective|dưới lòng đất
+opponent|noun|đối thủ
+generally|adverb|nói chung, thường
+unconscious|adjective|bất tỉnh, vô thức
+rug|noun|tấm thảm
+handy|adjective|tiện dụng, khéo tay
+intense|adjective|dữ dội, mãnh liệt
+oops|interjection|ối, chết thật
+tragic|adjective|bi thảm
+anyhow|adverb|dù sao đi nữa
+dope|noun|ma túy; kẻ ngốc
+paranoid|adjective|hoang tưởng, đa nghi
+happily|adverb|một cách hạnh phúc, vui vẻ
+breach|noun|sự vi phạm; lỗ thủng
+pad|noun|miếng đệm; tập giấy
+aspect|noun|khía cạnh
+saving|noun|sự tiết kiệm; tiền tiết kiệm
+yield|verb|mang lại; nhường
+misery|noun|sự khốn khổ
+absolute|adjective|tuyệt đối
+originally|adverb|ban đầu, vốn dĩ
+snack|noun|đồ ăn vặt
+regional|adjective|(thuộc) khu vực, vùng
+bluff|verb|lừa gạt, tháu cáy
+deadly|adjective|chết người
+flirt|verb|tán tỉnh
+violation|noun|sự vi phạm
+halt|verb|dừng lại
+patty|noun|miếng thịt xay
+initiative|noun|sáng kiến; thế chủ động
+outstanding|adjective|xuất sắc, nổi bật
+talented|adjective|tài năng
+occupy|verb|chiếm giữ
+strain|noun|sự căng thẳng; làm căng
+helpless|adjective|bất lực
+practical|adjective|thực tế, thiết thực
+cuff|noun|cổ tay áo
+strictly|adverb|nghiêm ngặt
+difficulty|noun|sự khó khăn
+grocery|noun|hàng tạp hóa, thực phẩm
+rail|noun|đường ray; tay vịn
+prick|verb|châm, chích
+gap|noun|khoảng cách, khoảng trống
+worthy|adjective|xứng đáng
+vault|noun|hầm két sắt
+smash|verb|đập vỡ
+mature|adjective|trưởng thành, chín chắn
+adorable|adjective|đáng yêu
+prospect|noun|triển vọng
+breed|noun|giống (động vật); sinh sản
+smack|verb|tát, đánh bốp
+constant|adjective|liên tục, không đổi
+marshal|noun|cảnh sát trưởng; nguyên soái
+corporal|noun|hạ sĩ
+booze|noun|rượu bia
+magical|adjective|kỳ diệu, có phép thuật
+outcome|noun|kết quả
+guidance|noun|sự hướng dẫn
+weakness|noun|điểm yếu, sự yếu đuối
+drift|verb|trôi dạt
+upgrade|verb|nâng cấp
+accompany|verb|đi cùng; đệm nhạc
+porter|noun|người khuân vác
+exclusive|adjective|độc quyền
+ultimate|adjective|cuối cùng, tối thượng
+precisely|adverb|chính xác
+transform|verb|biến đổi
+transportation|noun|sự vận chuyển, phương tiện đi lại
+steer|verb|lái, điều khiển
+notify|verb|thông báo
+lease|noun|hợp đồng thuê
+condemn|verb|lên án; kết án
+railroad|noun|đường sắt
+evolve|verb|tiến hóa, phát triển
+discharge|verb|cho xuất viện, giải ngũ; thải ra
+quietly|adverb|một cách lặng lẽ, khẽ
+historic|adjective|có tính lịch sử
+dedicate|verb|cống hiến, dành cho
+confront|verb|đối mặt, đối đầu
+alter|verb|thay đổi, sửa đổi
+autograph|noun|chữ ký (người nổi tiếng)
+vanish|verb|biến mất
+premier|adjective|hàng đầu; thủ tướng
+seduce|verb|quyến rũ, dụ dỗ
+venture|noun|dự án mạo hiểm; liều
+marvelous|adjective|kỳ diệu, tuyệt vời
+justify|verb|biện minh, chứng minh là đúng
+fascinate|verb|mê hoặc, cuốn hút
+mock|verb|chế nhạo; giả, thử
+cemetery|noun|nghĩa trang
+formal|adjective|trang trọng, chính thức
+lodge|noun|nhà nghỉ (ở rừng, núi)
+environmental|adjective|(thuộc) môi trường
+slot|noun|khe; khung giờ
+consult|verb|hỏi ý kiến, tham khảo
+disguise|noun|sự cải trang; ngụy trang
+warden|noun|quản giáo, người trông coi
+advocate|verb|ủng hộ, biện hộ
+heavily|adverb|nặng nề, nhiều
+vast|adjective|rộng lớn, mênh mông
+hostile|adjective|thù địch
+blond|adjective|(tóc) vàng
+dot|noun|dấu chấm
+retreat|verb|rút lui
+advertise|verb|quảng cáo
+inspiration|noun|nguồn cảm hứng
+distress|noun|sự đau khổ, nguy khốn
+genuine|adjective|thật, chân thật
+scum|noun|cặn bã
+divine|adjective|thần thánh
+circuit|noun|mạch điện; vòng đua
+slack|adjective|lỏng, chùng; lơ là
+delicate|adjective|tinh tế, mỏng manh
+relieve|verb|làm giảm bớt, an ủi
+competitive|adjective|có tính cạnh tranh
+contrary|adjective|trái ngược
+scrub|verb|cọ rửa, kỳ cọ
+isolate|verb|cô lập, cách ly
+eternity|noun|sự vĩnh cửu
+hopeless|adjective|vô vọng
+affection|noun|tình cảm, sự yêu mến
+impose|verb|áp đặt
+absence|noun|sự vắng mặt
+blend|verb|pha trộn
+lance|noun|cây thương
+lower|adjective|thấp hơn; hạ xuống
+ambition|noun|tham vọng
+peek|verb|nhìn trộm, liếc
+summon|verb|triệu tập
+eternal|adjective|vĩnh cửu
+dummy|noun|hình nộm; kẻ ngốc
+deploy|verb|triển khai
+regardless|adverb|bất kể, dù sao
+initiate|verb|khởi xướng, bắt đầu
+splendid|adjective|lộng lẫy, tuyệt vời
+carve|verb|chạm khắc; cắt (thịt)
+brat|noun|đứa trẻ hư
+tender|adjective|dịu dàng; mềm
+intimate|adjective|thân mật
+keen|adjective|hăng hái, say mê; sắc sảo
+briefcase|noun|cặp tài liệu
+allergic|adjective|bị dị ứng
+vicious|adjective|hung ác, dữ tợn
+strongly|adverb|mạnh mẽ
+mutual|adjective|lẫn nhau, chung
+disclose|verb|tiết lộ
+fatal|adjective|chí mạng, tai hại
+cease|verb|chấm dứt
+screech|verb|rít lên, kêu thét
+petty|adjective|nhỏ nhặt, nhỏ nhen
+gossip|noun|chuyện tầm phào, ngồi lê đôi mách
+kiddo|noun|nhóc, bé con
+educate|verb|giáo dục
+overwhelm|verb|làm choáng ngợp, áp đảo
+misunderstand|verb|hiểu lầm
+thoughtful|adjective|chu đáo; trầm ngâm
+dizzy|adjective|chóng mặt
+warlock|noun|phù thủy nam
+strategic|adjective|(thuộc) chiến lược
+cocaine|noun|cô-ca-in
+antique|noun|đồ cổ
+lifestyle|noun|lối sống
+fuss|noun|sự ồn ào, làm quá lên
+hunch|noun|linh cảm; gù lưng
+outdoor|adjective|ngoài trời
+puff|noun|luồng hơi, hơi thuốc
+furious|adjective|giận dữ
+harsh|adjective|khắc nghiệt, gay gắt
+equip|verb|trang bị
+sickness|noun|bệnh tật, sự buồn nôn
+cite|verb|trích dẫn
+felicity|noun|hạnh phúc lớn
+breakdown|noun|sự hỏng hóc; suy sụp
+dominate|verb|thống trị, chi phối
+spiritual|adjective|(thuộc) tinh thần, tâm linh
+activate|verb|kích hoạt
+passage|noun|lối đi; đoạn văn
+efficient|adjective|hiệu quả, năng suất
+risky|adjective|mạo hiểm, rủi ro
+dispatch|verb|gửi đi, điều động
+universal|adjective|phổ quát, toàn cầu
+rookie|noun|lính mới, người mới vào nghề
+compel|verb|buộc, ép
+earnings|noun|thu nhập
+capability|noun|khả năng, năng lực
+restrain|verb|kiềm chế
+puke|verb|nôn, ói
+margin|noun|lề; biên độ, lợi nhuận biên
+electronic|adjective|điện tử
+tricky|adjective|khó nhằn, phức tạp; xảo quyệt
+regularly|adverb|thường xuyên, đều đặn
+realm|noun|vương quốc; lĩnh vực
+premonition|noun|linh tính, điềm báo
+rapid|adjective|nhanh chóng
+delightful|adjective|thú vị, dễ thương
+ransom|noun|tiền chuộc
+nickname|noun|biệt danh
+pervert|noun|kẻ biến thái
+brutal|adjective|tàn bạo
+strengthen|verb|củng cố, tăng cường
+chant|verb|hô vang; tụng
+strap|noun|dây đeo, quai
+logical|adjective|hợp lý, logic
+honorable|adjective|đáng kính, danh dự
+deceased|adjective|đã qua đời
+authorize|verb|cho phép, ủy quyền
+despise|verb|khinh thường
+scrap|noun|mảnh vụn, phế liệu
+conscious|adjective|tỉnh táo, có ý thức
+donor|noun|người hiến tặng
+dedication|noun|sự cống hiến, tận tụy
+equally|adverb|như nhau, bằng nhau
+prosecute|verb|truy tố
+extensive|adjective|rộng rãi, bao quát
+cord|noun|dây, sợi dây
+rarely|adverb|hiếm khi
+harass|verb|quấy rối
+mainly|adverb|chủ yếu
+tow|verb|kéo (xe)
+sleepy|adjective|buồn ngủ
+thrive|verb|phát triển mạnh
+utility|noun|tiện ích (điện, nước)
+scoop|noun|cái muỗng xúc; muỗng (kem)
+manual|noun|sách hướng dẫn; bằng tay
+bloom|verb|nở hoa
+metro|noun|tàu điện ngầm
+shatter|verb|làm vỡ tan
+fortunate|adjective|may mắn
+abroad|adverb|ở nước ngoài
+initially|adverb|lúc đầu
+ironic|adjective|mỉa mai, trớ trêu
+lure|verb|dụ dỗ, nhử
+scope|noun|phạm vi
+disgrace|noun|sự ô nhục
+cozy|adjective|ấm cúng
+stumble|verb|vấp, loạng choạng
+blessing|noun|phước lành, điều may mắn
+pry|verb|tò mò, xen vào; nạy ra
+slay|verb|giết, hạ sát
+blaze|noun|ngọn lửa, đám cháy lớn
+loosen|verb|nới lỏng
+repay|verb|trả lại, đền đáp
+cane|noun|gậy; cây mía
+distribute|verb|phân phát, phân phối
+alpha|noun|(chữ) alpha; kẻ đầu đàn
+instruct|verb|hướng dẫn, chỉ thị
+exploit|verb|khai thác, bóc lột
+elevate|verb|nâng cao
+batter|noun|bột nhão; đánh tới tấp
+outlet|noun|ổ cắm điện; cửa hàng đại lý
+surge|noun|sự tăng vọt; dâng trào
+farewell|noun|lời tạm biệt
+relatively|adverb|tương đối
+hedge|noun|hàng rào cây
+arise|verb|phát sinh, nảy sinh
+brag|verb|khoe khoang
+slaughter|noun|sự tàn sát; giết mổ
+expertise|noun|chuyên môn
+hitch|verb|đi nhờ xe; buộc vào
+intrigue|verb|gợi tò mò; mưu đồ
+clamp|noun|cái kẹp
+outline|noun|dàn ý; đường viền
+cherish|verb|trân trọng, yêu quý
+fuzzy|adjective|mờ, không rõ; mềm có lông
+psychological|adjective|(thuộc) tâm lý
+prop|noun|đạo cụ; chống đỡ
+snatch|verb|giật lấy
+trim|verb|cắt tỉa
+peep|verb|nhìn lén
+salute|verb|chào (kiểu quân đội)
+fundamental|adjective|cơ bản, nền tảng
+intercept|verb|chặn đứng
+preliminary|adjective|sơ bộ
+substitute|noun|người, vật thay thế
+flaw|noun|khuyết điểm
+unnecessary|adjective|không cần thiết
+assess|verb|đánh giá
+exceed|verb|vượt quá
+peer|noun|người đồng trang lứa
+endless|adjective|vô tận
+uncover|verb|khám phá, phát hiện ra
+gracious|adjective|tử tế, lịch thiệp
+flick|verb|búng, vẩy
+elderly|adjective|cao tuổi
+hairy|adjective|rậm lông
+classy|adjective|sang trọng, có gu
+scatter|verb|rải rác, phân tán
+amp|noun|bộ khuếch đại âm
+reflection|noun|sự phản chiếu; suy ngẫm
+ambush|noun|cuộc phục kích
+extent|noun|mức độ, phạm vi
+efficiency|noun|hiệu suất, sự hiệu quả
+inevitable|adjective|không thể tránh khỏi
+outrageous|adjective|quá đáng, gây phẫn nộ
+newly|adverb|mới, vừa mới
+apparent|adjective|rõ ràng, hiển nhiên
+weasel|noun|con chồn
+strand|noun|sợi, lọn
+correctly|adverb|một cách chính xác
+vary|verb|thay đổi, khác nhau
+baggage|noun|hành lý
+drunken|adjective|say rượu
+elementary|adjective|sơ cấp, cơ bản
+slick|adjective|bóng mượt; khéo léo
+rapidly|adverb|nhanh chóng
+grasp|verb|nắm chặt; hiểu rõ
+holler|verb|la lớn, gọi to
+frequently|adverb|thường xuyên
+essentially|adverb|về bản chất
+inject|verb|tiêm
+indication|noun|dấu hiệu
+profound|adjective|sâu sắc
+lethal|adjective|gây chết người
+altogether|adverb|hoàn toàn; tổng cộng
+permanently|adverb|vĩnh viễn
+provoke|verb|khiêu khích, gây ra
+sufficient|adjective|đủ
+tasty|adjective|ngon
+evidently|adverb|rõ ràng là
+segment|noun|đoạn, phần, phân khúc
+whereabouts|noun|nơi ở, tung tích
+giggle|verb|cười khúc khích
+clash|noun|cuộc đụng độ, xung đột
+hence|adverb|do đó, vì thế
+hoop|noun|cái vòng; vành rổ
+formerly|adverb|trước đây
+drool|verb|chảy nước dãi
+mentor|noun|người cố vấn, thầy hướng dẫn
+united|adjective|thống nhất, đoàn kết
+jurisdiction|noun|quyền tài phán, thẩm quyền
+foreman|noun|đốc công, quản đốc
+merit|noun|công lao, giá trị
+fling|verb|quăng mạnh; mối tình thoáng qua
+terminate|verb|chấm dứt
+hideous|adjective|gớm ghiếc
+exaggerate|verb|phóng đại
+booty|noun|chiến lợi phẩm
+unpack|verb|dỡ đồ, mở hành lý
+duh|interjection|rõ rành rành còn gì
+acceptable|adjective|chấp nhận được
+tally|noun|bảng kiểm đếm
+sensible|adjective|hợp lý, biết điều
+gravity|noun|trọng lực; tính nghiêm trọng
+exceptional|adjective|xuất chúng, ngoại lệ
+insecure|adjective|tự ti, bất an
+clap|verb|vỗ tay
+implant|noun|vật cấy ghép
+transit|noun|sự quá cảnh, vận chuyển
+designate|verb|chỉ định
+stray|adjective|đi lạc, hoang
+undermine|verb|làm suy yếu ngầm
+unveil|verb|công bố, vén màn
+sloppy|adjective|cẩu thả, luộm thuộm
+assumption|noun|giả định
+comply|verb|tuân theo
+humanitarian|adjective|nhân đạo
+spotlight|noun|đèn chiếu; tâm điểm chú ý
+fierce|adjective|dữ dội, hung tợn
+mild|adjective|nhẹ, ôn hòa
+fiber|noun|sợi; chất xơ
+intact|adjective|nguyên vẹn
+dynamic|adjective|năng động
+boxer|noun|võ sĩ quyền Anh
+reel|noun|cuộn (phim, dây)
+undertake|verb|đảm nhận
+utter|verb|thốt ra; hoàn toàn
+align|verb|căn chỉnh, sắp thẳng hàng
+weaken|verb|làm yếu đi
+expel|verb|trục xuất, đuổi học
+considerable|adjective|đáng kể
+maneuver|noun|thao tác khéo léo; sự cơ động
+oversee|verb|giám sát
+clinical|adjective|lâm sàng
+seemingly|adverb|có vẻ như
+secretly|adverb|bí mật, lén lút
+defy|verb|thách thức, chống lại
+declaration|noun|lời tuyên bố, bản khai
+heroic|adjective|anh hùng
+insensitive|adjective|vô tâm
+donut|noun|bánh vòng, bánh rán
+growl|verb|gầm gừ
+righteous|adjective|ngay thẳng, chính nghĩa
+transmit|verb|truyền, phát
+enforce|verb|thi hành, thực thi
+voyage|noun|chuyến đi biển dài
+furthermore|adverb|hơn nữa
+respectable|adjective|đáng kính, đứng đắn
+regain|verb|lấy lại
+extract|verb|chiết xuất, trích ra
+torment|noun|sự giày vò
+grove|noun|lùm cây, vườn cây
+virtual|adjective|ảo
+tactical|adjective|(thuộc) chiến thuật
+thoroughly|adverb|kỹ lưỡng, triệt để
+stern|adjective|nghiêm khắc
+glance|verb|liếc nhìn
+external|adjective|bên ngoài
+bash|verb|đánh mạnh; bữa tiệc lớn
+exclude|verb|loại trừ
+shopper|noun|người mua sắm
+realistic|adjective|thực tế
+determination|noun|sự quyết tâm
+unfold|verb|mở ra, diễn ra
+spontaneous|adjective|tự phát, ngẫu hứng
+clarify|verb|làm rõ
+brew|verb|pha (trà, cà phê), ủ (bia)
+parallel|adjective|song song
+norm|noun|chuẩn mực
+cracker|noun|bánh quy giòn
+rubbish|noun|rác; chuyện vớ vẩn
+stability|noun|sự ổn định
+perceive|verb|nhận thức, cảm nhận
+plunge|verb|lao xuống, giảm mạnh
+backstage|adverb|ở hậu trường
+waffle|noun|bánh quế, bánh tổ ong
+preach|verb|thuyết giáo
+unstable|adjective|không ổn định
+temptation|noun|sự cám dỗ
+dread|verb|khiếp sợ, rất ngại
+limp|verb|đi khập khiễng
+prescribe|verb|kê đơn thuốc
+chatter|verb|nói huyên thuyên
+compartment|noun|ngăn, khoang
+escalate|verb|leo thang
+void|noun|khoảng trống; vô hiệu
+alternate|adjective|xen kẽ, thay thế
+implication|noun|hàm ý, hệ quả
+notch|noun|vết khía; nấc, bậc
+ungrateful|adjective|vô ơn
+spokesman|noun|người phát ngôn
+precise|adjective|chính xác
+esteem|noun|sự kính trọng
+purely|adverb|hoàn toàn, thuần túy
+lively|adjective|sôi nổi, sống động
+deem|verb|cho là, coi là
+sanctuary|noun|nơi trú ẩn, khu bảo tồn
+prevail|verb|thắng thế, chiếm ưu thế
+wrench|noun|cờ lê
+equivalent|adjective|tương đương
+martial|adjective|(thuộc) võ, quân sự
+motivation|noun|động lực
+orderly|adjective|ngăn nắp, có trật tự
+bookstore|noun|hiệu sách
+pointless|adjective|vô ích, vô nghĩa
+penetrate|verb|xuyên qua, thâm nhập
+childish|adjective|trẻ con, ấu trĩ
+sheer|adjective|hoàn toàn; dốc đứng; mỏng tang
+utterly|adverb|hoàn toàn, hết sức
+breakthrough|noun|bước đột phá
+informant|noun|người cung cấp tin
+lonesome|adjective|cô đơn
+freeway|noun|đường cao tốc
+warmth|noun|sự ấm áp
+undoubtedly|adverb|không nghi ngờ gì
+convey|verb|truyền đạt
+amend|verb|sửa đổi
+strangely|adverb|kỳ lạ thay
+juicy|adjective|mọng nước
+primitive|adjective|nguyên thủy, thô sơ
+mechanical|adjective|(thuộc) máy móc, cơ khí
+prohibit|verb|cấm
+pike|noun|cá chó; giáo dài
+handicap|noun|trở ngại; điểm chấp
+uphold|verb|giữ vững, ủng hộ
+fragment|noun|mảnh vỡ
+menace|noun|mối đe dọa
+exquisite|adjective|tinh xảo, tuyệt mỹ
+confide|verb|tâm sự, giãi bày
+veil|noun|mạng che mặt
+flank|noun|sườn, cạnh sườn
+immunity|noun|sự miễn dịch; quyền miễn trừ
+cola|noun|nước cô-ca
+snitch|noun|kẻ mách lẻo
+spooky|adjective|ma quái, rùng rợn
+dispose|verb|vứt bỏ (dispose of)
+comprehensive|adjective|toàn diện
+disturbance|noun|sự náo động, quấy rầy
+alias|noun|bí danh
+commend|verb|khen ngợi
+restless|adjective|bồn chồn, không yên
+sparkle|verb|lấp lánh
+intervene|verb|can thiệp
+spank|verb|phát vào mông
+evaluate|verb|đánh giá
+slope|noun|con dốc, sườn dốc
+kin|noun|họ hàng
+indulge|verb|nuông chiều, thỏa mãn
+valid|adjective|hợp lệ, có giá trị
+bypass|verb|đi vòng, bỏ qua
+shoo|interjection|xùy! đi chỗ khác!
+integrate|verb|tích hợp, hòa nhập
+stimulate|verb|kích thích
+grin|verb|cười toe toét
+reinforce|verb|gia cố, củng cố
+countless|adjective|vô số
+habitat|noun|môi trường sống
+administer|verb|quản lý; cho dùng (thuốc)
+presently|adverb|hiện tại; chẳng mấy chốc
+sever|verb|cắt đứt
+consumption|noun|sự tiêu thụ
+kilometer|noun|ki-lô-mét
+duct|noun|ống dẫn
+casket|noun|quan tài; hộp nhỏ
+mailbox|noun|hộp thư
+apprehend|verb|bắt giữ
+loot|noun|của cướp được; cướp bóc
+squeal|verb|kêu ré lên
+smear|verb|bôi bẩn; bôi nhọ
+recess|noun|giờ ra chơi, giờ giải lao
+coordinator|noun|điều phối viên
+dart|noun|phi tiêu; lao vút
+needy|adjective|túng thiếu
+vile|adjective|đê hèn, kinh tởm
+liability|noun|trách nhiệm pháp lý; khoản nợ
+unfinished|adjective|chưa hoàn thành
+experimental|adjective|thử nghiệm
+circulate|verb|lưu thông, lan truyền
+jab|noun|cú đấm nhanh; mũi tiêm
+imaginary|adjective|tưởng tượng
+cranky|adjective|cáu kỉnh
+plaster|noun|vữa, thạch cao; băng dán
+priceless|adjective|vô giá
+enchant|verb|bỏ bùa, làm say mê
+unclear|adjective|không rõ ràng
+distinct|adjective|khác biệt, rõ rệt
+delusional|adjective|hoang tưởng
+disregard|verb|phớt lờ, coi thường
+fraternity|noun|hội nam sinh; tình huynh đệ
+lash|verb|quất, trói; lông mi
+paramount|adjective|tối quan trọng
+prediction|noun|lời dự đoán
+attendant|noun|người phục vụ, tiếp viên
+golly|interjection|ôi chao
+wilderness|noun|vùng hoang dã
+leftover|noun|đồ ăn thừa
+duo|noun|bộ đôi
+crave|verb|thèm khát
+reunite|verb|đoàn tụ
+discreet|adjective|kín đáo, thận trọng
+unleash|verb|giải phóng, tung ra
+qualification|noun|bằng cấp, trình độ
+safeguard|verb|bảo vệ
+refine|verb|tinh chế, cải tiến
+immature|adjective|non nớt, chưa trưởng thành
+wiggle|verb|ngọ nguậy, lắc lư
+stabilize|verb|làm ổn định
+mustache|noun|ria mép
+resent|verb|bực bội, oán giận
+doorstep|noun|bậc cửa
+unprecedented|adjective|chưa từng có
+firmly|adverb|chắc chắn, kiên quyết
+portray|verb|khắc họa, miêu tả
+backfire|verb|phản tác dụng
+nip|verb|cắn nhẹ, véo
+relocate|verb|di dời
+audit|noun|sự kiểm toán
+heartless|adjective|nhẫn tâm
+lurk|verb|ẩn nấp, rình rập
+discourage|verb|làm nản lòng
+sequel|noun|phần tiếp theo
+powerless|adjective|bất lực
+inflict|verb|gây ra (đau đớn)
+interaction|noun|sự tương tác
+rotate|verb|xoay, luân phiên
+overturn|verb|lật đổ, lật ngược
+prolong|verb|kéo dài
+bacteria|noun|vi khuẩn
+incompetent|adjective|kém cỏi, bất tài
+elk|noun|nai sừng tấm
+greasy|adjective|nhiều dầu mỡ
+snag|noun|trục trặc bất ngờ
+deliberate|adjective|cố ý; thận trọng
+uncertain|adjective|không chắc chắn
+surpass|verb|vượt qua
+fasten|verb|thắt, cài chặt
+tidy|adjective|gọn gàng; dọn dẹp
+digest|verb|tiêu hóa
+unreasonable|adjective|vô lý
+impatient|adjective|thiếu kiên nhẫn
+excessive|adjective|quá mức
+tonic|noun|thuốc bổ; nước tonic
+linger|verb|nán lại
+idiotic|adjective|ngu ngốc
+thrust|verb|đẩy mạnh, thọc
+bleach|noun|thuốc tẩy
+bliss|noun|niềm hạnh phúc tột cùng
+considerate|adjective|chu đáo, ý tứ
+slit|noun|khe, đường rạch
+incapable|adjective|không có khả năng
+induce|verb|gây ra, xui khiến
+corny|adjective|sến, sáo mòn
+credibility|noun|sự đáng tin
+arouse|verb|khơi dậy
+weary|adjective|mệt mỏi, chán chường
+intensity|noun|cường độ
+indigenous|adjective|bản địa
+machinery|noun|máy móc
+administrative|adjective|(thuộc) hành chính
+admirer|noun|người hâm mộ
+freight|noun|hàng hóa chuyên chở
+prestigious|adjective|danh giá, uy tín
+mingle|verb|hòa lẫn, giao lưu
+clot|noun|cục máu đông
+cloak|noun|áo choàng
+unpredictable|adjective|khó lường
+inheritance|noun|tài sản thừa kế
+loathe|verb|ghét cay ghét đắng
+diminish|verb|giảm bớt
+certify|verb|chứng nhận
+witty|adjective|dí dỏm
+hardship|noun|sự gian khổ
+wretched|adjective|khốn khổ
+phantom|noun|bóng ma
+detonate|verb|kích nổ
+compensate|verb|bồi thường, bù đắp
+utilize|verb|sử dụng, tận dụng
+setting|noun|bối cảnh; cài đặt
+hallucination|noun|ảo giác
+imperative|adjective|cấp bách, bắt buộc
+banish|verb|trục xuất, xua đuổi
+twitch|verb|co giật nhẹ
+simultaneously|adverb|đồng thời
+teller|noun|giao dịch viên ngân hàng
+crumble|verb|vỡ vụn, sụp đổ
+frontier|noun|biên giới
+pave|verb|lát đường
+hardy|adjective|cứng cáp, chịu được khắc nghiệt
+wacky|adjective|quái gở, ngộ nghĩnh
+recite|verb|đọc thuộc lòng
+implicate|verb|làm liên lụy
+fiend|noun|ác quỷ; người nghiện
+dire|adjective|thảm khốc, cấp bách
+pitiful|adjective|đáng thương
+sensational|adjective|giật gân, gây chấn động
+tilt|verb|nghiêng
+drugstore|noun|hiệu thuốc
+widespread|adjective|lan rộng, phổ biến
+rearrange|verb|sắp xếp lại
+collaborate|verb|cộng tác
+landmark|noun|địa danh; cột mốc
+courageous|adjective|can đảm
+meddle|verb|xía vào chuyện người khác
+vibrant|adjective|sôi động, rực rỡ
+shaky|adjective|run rẩy, lung lay
+fantasize|verb|mơ mộng, tưởng tượng
+remarry|verb|tái hôn
+poisonous|adjective|có độc
+regulate|verb|điều chỉnh, quy định
+authorization|noun|sự cho phép, ủy quyền
+cleanse|verb|làm sạch
+cavity|noun|lỗ sâu răng; khoang
+stressful|adjective|căng thẳng
+assert|verb|khẳng định
+distinction|noun|sự khác biệt; sự xuất sắc
+incriminate|verb|buộc tội, làm lộ tội
+formality|noun|thủ tục, nghi thức
+smug|adjective|tự mãn
+texture|noun|kết cấu, độ mịn thô
+timber|noun|gỗ xây dựng
+alas|interjection|than ôi
+moreover|adverb|hơn nữa
+sedate|verb|cho thuốc an thần; điềm đạm
+pest|noun|sâu bọ gây hại; kẻ phiền phức
+dominant|adjective|chiếm ưu thế, trội
+suppress|verb|đàn áp, kìm nén
+nonetheless|adverb|tuy vậy, dù thế
+functional|adjective|hoạt động được, thiết thực
+revolve|verb|xoay quanh
+deprive|verb|tước đoạt
+aspiration|noun|khát vọng
+mist|noun|sương mù nhẹ
+anticipation|noun|sự mong đợi
+subconscious|adjective|tiềm thức
+sprinkle|verb|rắc, rải
+gaze|verb|nhìn đăm đăm
+subsequent|adjective|tiếp theo sau
+immense|adjective|bao la, to lớn
+belongings|noun|đồ đạc cá nhân
+slimy|adjective|nhớp nháp
+sarcastic|adjective|mỉa mai, châm biếm
+stuffy|adjective|ngột ngạt; nghẹt mũi
+gauge|noun|đồng hồ đo; đo lường
+thump|verb|đập mạnh, thình thịch
+superficial|adjective|hời hợt, bề ngoài
+endeavor|noun|sự nỗ lực
+knob|noun|núm vặn, tay nắm
+provincial|adjective|(thuộc) tỉnh
+impulsive|adjective|bốc đồng
+glamorous|adjective|quyến rũ, hào nhoáng
+whisky|noun|rượu whisky
+redo|verb|làm lại
+unlimited|adjective|không giới hạn
+blindfold|noun|khăn bịt mắt
+hasty|adjective|vội vàng, hấp tấp
+blur|noun|vệt mờ; làm mờ
+illustrate|verb|minh họa
+profitable|adjective|sinh lời
+stylish|adjective|hợp thời trang, phong cách
+nauseous|adjective|buồn nôn
+cluster|noun|cụm, chùm
+trio|noun|bộ ba
+directive|noun|chỉ thị
+interested|adjective|quan tâm, hứng thú
+wail|verb|khóc than
+petrol|noun|xăng (Anh–Anh)
+moor|verb|neo thuyền; đồng hoang
+intensive|adjective|chuyên sâu, cường độ cao
+tumble|verb|ngã nhào
+secondly|adverb|thứ hai là
+smoothly|adverb|trôi chảy, êm xuôi
+costly|adjective|tốn kém
+obstruction|noun|sự cản trở
+fearless|adjective|không sợ hãi
+twinkle|verb|lấp lánh, nhấp nháy
+radioactive|adjective|phóng xạ
+depict|verb|miêu tả, vẽ
+sync|verb|đồng bộ
+robust|adjective|mạnh mẽ, vững chắc
+starling|noun|chim sáo đá
+appliance|noun|thiết bị gia dụng
+exterior|noun|bên ngoài, ngoại thất
+reek|verb|bốc mùi hôi
+vertical|adjective|thẳng đứng, dọc
+moo|verb|kêu ụm bò
+chubby|adjective|mũm mĩm
+rebound|verb|bật lại, hồi phục
+hurl|verb|ném mạnh
+mystical|adjective|huyền bí
+sprout|verb|nảy mầm
+accidental|adjective|tình cờ, vô ý
+surplus|noun|phần dư, thặng dư
+span|noun|khoảng thời gian, nhịp
+wallow|verb|đắm mình; đằm bùn
+lesser|adjective|ít hơn, kém hơn
+soften|verb|làm mềm, làm dịu
+oversight|noun|sự sơ suất; sự giám sát
+degrade|verb|làm suy giảm, hạ thấp
+unify|verb|thống nhất
+dismantle|verb|tháo dỡ
+reiterate|verb|nhắc lại
+straightforward|adjective|đơn giản, thẳng thắn
+cove|noun|vịnh nhỏ
+puncture|noun|lỗ thủng; đâm thủng
+swine|noun|con lợn
+interstate|noun|đường cao tốc liên bang
+zipper|noun|khóa kéo
+harmful|adjective|có hại
+evident|adjective|rõ ràng, hiển nhiên
+fatty|adjective|nhiều mỡ, béo
+ecstasy|noun|trạng thái ngây ngất
+drastic|adjective|quyết liệt, mạnh mẽ
+obscene|adjective|tục tĩu
+migrant|noun|người di cư
+heartfelt|adjective|chân thành
+scoundrel|noun|tên vô lại
+notable|adjective|đáng chú ý
+steward|noun|nam tiếp viên; người quản lý
+tacky|adjective|lòe loẹt, kém sang; hơi dính
+standing|noun|địa vị, vị thế
+swoop|verb|sà xuống
+infiltrate|verb|xâm nhập
+statute|noun|đạo luật
+brawl|noun|vụ ẩu đả
+preside|verb|chủ trì
+detonator|noun|kíp nổ
+midway|adverb|giữa chừng
+budge|verb|nhúc nhích
+orientation|noun|sự định hướng
+delirious|adjective|mê sảng
+terrain|noun|địa hình
+vaguely|adverb|mơ hồ, lờ mờ
+eccentric|adjective|lập dị
+competent|adjective|có năng lực
+delude|verb|đánh lừa
+chronicle|noun|biên niên sử
+icy|adjective|đóng băng, lạnh giá
+deteriorate|verb|xấu đi
+rascal|noun|kẻ ranh mãnh, nhóc tinh quái
+unbearable|adjective|không chịu nổi
+invincible|adjective|bất khả chiến bại
+petroleum|noun|dầu mỏ
+unfaithful|adjective|không chung thủy
+swiftly|adverb|nhanh chóng
+erupt|verb|phun trào, bùng nổ
+marital|adjective|(thuộc) hôn nhân
+perish|verb|bỏ mạng, tiêu vong
+compassionate|adjective|giàu lòng trắc ẩn
+indefinitely|adverb|vô thời hạn
+alienate|verb|làm xa lánh
+automate|verb|tự động hóa
+reconcile|verb|hòa giải
+accumulate|verb|tích lũy
+horribly|adverb|kinh khủng
+fishy|adjective|đáng ngờ; tanh mùi cá
+goodwill|noun|thiện chí
+migraine|noun|chứng đau nửa đầu
+hemorrhage|noun|sự xuất huyết
+comprise|verb|bao gồm
+dishonest|adjective|không trung thực
+knack|noun|tài khéo, sở trường
+evict|verb|đuổi khỏi nhà thuê
+charitable|adjective|từ thiện, nhân ái
+overly|adverb|quá mức
+poetic|adjective|nên thơ
+stutter|verb|nói lắp
+duration|noun|khoảng thời gian, thời lượng
+offering|noun|đồ cúng; sự chào bán
+credible|adjective|đáng tin
+aftermath|noun|hậu quả, dư âm
+detach|verb|tháo rời, tách ra
+inadequate|adjective|không đủ, thiếu
+fringe|noun|rìa, mép; tóc mái
+insignificant|adjective|không đáng kể
+measurement|noun|số đo, sự đo lường
+excel|verb|xuất sắc, trội hơn
+devour|verb|ăn ngấu nghiến
+commonly|adverb|thường, phổ biến
+squadron|noun|phi đội, hải đội
+feud|noun|mối thù dai dẳng
+descent|noun|sự đi xuống; dòng dõi
+unnatural|adjective|không tự nhiên
+grovel|verb|khúm núm, quỵ lụy
+questionable|adjective|đáng ngờ
+foe|noun|kẻ thù
+dazzle|verb|làm lóa mắt, làm choáng ngợp
+soothe|verb|xoa dịu
+muse|noun|nàng thơ, nguồn cảm hứng
+basics|noun|những điều cơ bản
+indicator|noun|chỉ số, dấu hiệu
+selfless|adjective|vị tha
+heighten|verb|tăng cao
+covet|verb|thèm muốn
+rim|noun|vành, mép
+inferior|adjective|kém hơn, thấp hơn
+contend|verb|tranh đua; cho rằng
+quota|noun|hạn ngạch, chỉ tiêu
+ample|adjective|dồi dào, dư dả
+newlywed|noun|người mới cưới
+compile|verb|biên soạn, tổng hợp
+latrine|noun|nhà xí
+decree|noun|sắc lệnh
+vulgar|adjective|thô tục
+decisive|adjective|quyết đoán, có tính quyết định
+disagreement|noun|sự bất đồng
+pompous|adjective|kiêu căng, khoa trương
+miniature|adjective|thu nhỏ
+terrorize|verb|khủng bố, gieo rắc sợ hãi
+unreal|adjective|không thật
+surroundings|noun|môi trường xung quanh
+posture|noun|tư thế
+maternity|noun|thời kỳ thai sản
+means|noun|phương tiện, cách thức
+grumpy|adjective|cáu kỉnh
+grit|noun|sự gan góc; hạt sạn
+thermal|adjective|(thuộc) nhiệt
+northwestern|adjective|(thuộc) tây bắc
+valiant|adjective|dũng cảm
+picky|adjective|kén chọn
+abnormal|adjective|bất thường
+woodland|noun|vùng rừng
+voucher|noun|phiếu giảm giá, phiếu quà tặng
+visibility|noun|tầm nhìn
+sustainable|adjective|bền vững
+sly|adjective|ranh mãnh
+miraculous|adjective|kỳ diệu, thần kỳ
+splinter|noun|mảnh vụn, dằm
+denounce|verb|lên án
+correspond|verb|tương ứng; trao đổi thư từ
+distinctive|adjective|đặc trưng, riêng biệt
+offspring|noun|con cái
+circular|adjective|hình tròn
+minimize|verb|giảm tối thiểu
+sundown|noun|lúc mặt trời lặn
+coincide|verb|trùng hợp
+lament|verb|than khóc
+truthfully|adverb|một cách trung thực
+delinquent|adjective|phạm pháp; quá hạn nợ
+invoke|verb|viện dẫn, cầu khẩn
+pointy|adjective|nhọn
+perceptive|adjective|tinh ý, sâu sắc
+disastrous|adjective|thảm khốc
+fumble|verb|lóng ngóng, làm rơi
+dosage|noun|liều lượng
+formidable|adjective|đáng gờm
+convene|verb|triệu tập, họp
+ordinarily|adverb|thông thường
+resurrection|noun|sự phục sinh
+crispy|adjective|giòn
+curt|adjective|cộc lốc
+cider|noun|rượu táo, nước táo
+utmost|adjective|tối đa, hết mức
+housing|noun|nhà ở
+proclaim|verb|tuyên bố, công bố
+undead|adjective|xác sống
+decipher|verb|giải mã
+invaluable|adjective|vô giá
+uncommon|adjective|không phổ biến
+flourish|verb|phát triển rực rỡ
+candid|adjective|thẳng thắn
+entrust|verb|giao phó
+dispense|verb|phân phát
+distort|verb|bóp méo
+podium|noun|bục
+mural|noun|tranh tường
+informal|adjective|thân mật, không trang trọng
+frosty|adjective|băng giá; lạnh nhạt
+herbal|adjective|(thuộc) thảo mộc
+swirl|verb|xoáy, cuộn
+aura|noun|hào quang, khí chất
+lag|noun|độ trễ; tụt lại
+articulate|adjective|ăn nói lưu loát
+sully|verb|làm vấy bẩn
+blab|verb|bép xép
+furry|adjective|có lông mềm
+recreate|verb|tái tạo
+degenerate|verb|thoái hóa
+foremost|adjective|hàng đầu
+framework|noun|khung, khuôn khổ
+wildly|adverb|điên cuồng, dữ dội
+persecute|verb|ngược đãi, bức hại
+signify|verb|biểu thị, có nghĩa là
+needless|adjective|không cần thiết
+unexpectedly|adverb|bất ngờ
+misjudge|verb|đánh giá sai
+erect|verb|dựng lên; thẳng đứng
+fertility|noun|khả năng sinh sản, độ màu mỡ
+shorten|verb|rút ngắn
+landlady|noun|bà chủ nhà
+likelihood|noun|khả năng xảy ra
+truthful|adjective|trung thực
+sinister|adjective|nham hiểm, đáng sợ
+ponder|verb|suy ngẫm
+aft|adverb|ở phía đuôi tàu
+sewage|noun|nước thải
+riches|noun|của cải
+beneficial|adjective|có lợi
+rubble|noun|gạch vụn, đống đổ nát
+pulp|noun|bột giấy; thịt quả
+ogre|noun|yêu tinh, chằn tinh
+maritime|adjective|(thuộc) hàng hải
+stint|noun|khoảng thời gian làm việc
+catastrophic|adjective|thảm khốc
+revolver|noun|súng lục ổ quay
+envision|verb|hình dung
+hazardous|adjective|nguy hiểm
+hefty|adjective|to nặng, đáng kể
+annul|verb|hủy bỏ
+ending|noun|kết thúc
+peril|noun|hiểm họa
+devious|adjective|quanh co, gian xảo
+mobilize|verb|huy động
+counsellor|noun|cố vấn, tư vấn viên
+invalid|adjective|không hợp lệ
+definitive|adjective|dứt khoát, cuối cùng
+incomplete|adjective|chưa hoàn chỉnh
+lawful|adjective|hợp pháp
+acclaim|noun|sự hoan nghênh, ca ngợi
+meek|adjective|nhu mì, hiền lành
+indecent|adjective|khiếm nhã
+cartel|noun|tập đoàn tội phạm; các-ten
+unethical|adjective|phi đạo đức
+orient|verb|định hướng
+ludicrous|adjective|lố bịch
+shank|noun|cẳng chân, bắp giò
+lengthy|adjective|dài dòng
+revival|noun|sự hồi sinh
+disciple|noun|môn đệ
+garment|noun|quần áo, hàng may mặc
+reproductive|adjective|(thuộc) sinh sản
+malicious|adjective|ác ý
+occurrence|noun|sự việc xảy ra
+acquit|verb|tha bổng
+inland|adjective|nội địa
+scarce|adjective|khan hiếm
+reconnect|verb|kết nối lại
+allocate|verb|phân bổ
+cowardly|adjective|hèn nhát
+lucrative|adjective|béo bở, sinh lời
+prowl|verb|rình mò
+repulsive|adjective|ghê tởm
+wan|adjective|xanh xao
+blister|noun|vết phồng rộp
+dribble|verb|rê bóng; nhỏ giọt
+quake|verb|rung chuyển; động đất
+pamper|verb|nuông chiều
+continuously|adverb|liên tục
+impeccable|adjective|hoàn hảo, không chê được
+steadily|adverb|đều đặn
+mantle|noun|lớp phủ, áo choàng
+foresee|verb|thấy trước
+hectic|adjective|bận rộn, hối hả
+flashy|adjective|lòe loẹt, hào nhoáng
+attire|noun|trang phục
+veto|noun|quyền phủ quyết
+living|noun|sinh kế; đang sống
+visualize|verb|hình dung
+solemn|adjective|trang nghiêm
+grope|verb|mò mẫm
+distraught|adjective|quẫn trí, đau khổ
+dissect|verb|mổ xẻ, phân tích kỹ
+versatile|adjective|đa năng
+keel|noun|sống tàu
+gloomy|adjective|ảm đạm, u sầu
+coy|adjective|e thẹn, làm bộ
+attain|verb|đạt được
+aerospace|noun|hàng không vũ trụ
+productivity|noun|năng suất
+documentation|noun|tài liệu
+simmer|verb|ninh, om nhỏ lửa
+respectfully|adverb|một cách kính trọng
+humane|adjective|nhân đạo
+fanatic|noun|người cuồng tín
+graceful|adjective|duyên dáng
+mastermind|noun|kẻ chủ mưu, bộ óc thiên tài
+radiant|adjective|rạng rỡ
+gust|noun|cơn gió giật
+unimportant|adjective|không quan trọng
+outperform|verb|làm tốt hơn
+flinch|verb|chùn bước, giật mình
+frantic|adjective|cuống cuồng
+mobility|noun|tính di động
+illuminate|verb|chiếu sáng
+ploy|noun|mánh khóe
+wreckage|noun|mảnh vỡ, xác (tàu, máy bay)
+trivial|adjective|tầm thường, vặt vãnh
+bicker|verb|cãi vặt
+graft|noun|mô ghép; ghép cành
+glare|verb|trừng mắt; ánh sáng chói
+presenter|noun|người dẫn chương trình
+victorious|adjective|chiến thắng
+embody|verb|là hiện thân của
+accurately|adverb|một cách chính xác
+plank|noun|tấm ván
+legislative|adjective|lập pháp
+condone|verb|dung túng, bỏ qua
+resourceful|adjective|tháo vát
+related|adjective|có liên quan
+catchy|adjective|dễ nhớ, bắt tai
+squirm|verb|vặn vẹo, bứt rứt
+repent|verb|ăn năn
+monstrous|adjective|quái dị, khủng khiếp
+infectious|adjective|lây nhiễm
+predicament|noun|tình thế khó khăn
+exceptionally|adverb|cực kỳ, đặc biệt
+fictional|adjective|hư cấu
+eldest|adjective|lớn tuổi nhất (trong nhà)
+giddy|adjective|choáng váng, lâng lâng
+treacherous|adjective|phản bội; nguy hiểm ngầm
+whirl|verb|xoay tít
+favorable|adjective|thuận lợi
+tightly|adverb|chặt
+affectionate|adjective|trìu mến
+skeptical|adjective|hoài nghi
+maxim|noun|châm ngôn
+trample|verb|giẫm đạp
+hypnosis|noun|sự thôi miên
+insufficient|adjective|không đủ
+limited|adjective|có hạn
+symbolic|adjective|tượng trưng
+interactive|adjective|có tính tương tác
+retaliate|verb|trả đũa
+perch|verb|đậu (chim); cá rô
+unattractive|adjective|không hấp dẫn
+lobe|noun|dái tai; thùy
+impair|verb|làm suy yếu
+deter|verb|ngăn cản, làm nhụt chí
+prance|verb|nhảy cẫng, đi nghênh ngang
+canine|adjective|(thuộc) loài chó
+recur|verb|tái diễn
+pebble|noun|viên sỏi
+deficiency|noun|sự thiếu hụt
+loophole|noun|kẽ hở
+disposition|noun|tính khí
+chug|verb|uống ừng ực
+decode|verb|giải mã
+encrypt|verb|mã hóa
+composite|adjective|tổng hợp, ghép lại
+correspondence|noun|thư từ; sự tương ứng
+twister|noun|lốc xoáy
+amidst|preposition|giữa lúc, giữa
+confer|verb|hội ý; trao tặng
+manpower|noun|nhân lực
+farce|noun|trò hề
+unlawful|adjective|bất hợp pháp
+distinctly|adverb|rõ rệt
+thereafter|adverb|sau đó
+toddler|noun|trẻ mới biết đi
+amenities|noun|tiện nghi
+educator|noun|nhà giáo dục
+politely|adverb|một cách lịch sự
+energetic|adjective|tràn đầy năng lượng
+rejoice|verb|vui mừng, hoan hỉ
+vie|verb|ganh đua
+bulge|noun|chỗ phình ra
+enlarge|verb|phóng to, mở rộng
+gruesome|adjective|ghê rợn
+stagger|verb|loạng choạng
+wilt|verb|héo
+validate|verb|xác nhận tính hợp lệ
+gush|verb|phun trào, tuôn ra
+presumptuous|adjective|tự phụ
+shabby|adjective|tồi tàn, xơ xác
+expenditure|noun|khoản chi tiêu
+propel|verb|đẩy đi
+aneurysm|noun|chứng phình mạch
+ecstatic|adjective|sướng ngây ngất
+nationally|adverb|trên toàn quốc
+firepower|noun|hỏa lực
+loving|adjective|yêu thương, âu yếm
+continually|adverb|liên tục, lặp đi lặp lại
+solicit|verb|xin, chào mời
+lush|adjective|tươi tốt, um tùm
+emptiness|noun|sự trống rỗng
+consequently|adverb|do đó, vì vậy
+seagull|noun|chim mòng biển
+earnest|adjective|nghiêm túc, tha thiết
+playful|adjective|vui đùa, tinh nghịch
+trainee|noun|thực tập sinh, học viên
+nab|verb|tóm được
+mislead|verb|làm hiểu lầm, đánh lừa
+ingenious|adjective|khéo léo, tài tình
+swerve|verb|ngoặt gấp
+sentinel|noun|lính gác
+barrage|noun|loạt dồn dập
+mushy|adjective|nhũn; ủy mị
+climax|noun|cao trào, đỉnh điểm
+lest|conjunction|kẻo, e rằng
+uterus|noun|tử cung
+thoughtless|adjective|vô tâm, thiếu suy nghĩ
+ooze|verb|rỉ ra
+privy|adjective|được biết (chuyện kín)
+burgundy|noun|màu đỏ rượu vang
+bilateral|adjective|song phương
+unfamiliar|adjective|xa lạ
+retribution|noun|sự trừng phạt, quả báo
+aloud|adverb|thành tiếng, to
+incarcerate|verb|bỏ tù
+prod|verb|thúc, chọc
+wholly|adverb|hoàn toàn
+bestow|verb|ban tặng
+youthful|adjective|trẻ trung
+hanging|noun|sự treo cổ; đồ treo tường
+reproduce|verb|sinh sản; sao chép lại
+carcass|noun|xác động vật
+scrawny|adjective|gầy trơ xương
+posh|adjective|sang chảnh, thượng lưu
+cavern|noun|hang lớn
+contention|noun|sự tranh cãi
+avert|verb|ngăn ngừa; quay đi
+fundamentally|adverb|về cơ bản
+illicit|adjective|trái phép
+quartet|noun|bộ tứ
+vortex|noun|xoáy
+glaze|noun|lớp men, lớp phủ bóng
+untrue|adjective|không đúng sự thật
+blazer|noun|áo khoác blazer
+wholesome|adjective|lành mạnh
+exonerate|verb|minh oan
+constituent|noun|cử tri; thành phần
+dab|verb|chấm nhẹ, thoa nhẹ
+lowly|adjective|thấp kém, khiêm tốn
+snip|verb|cắt nhát nhỏ
+detest|verb|ghê tởm, căm ghét
+flawless|adjective|hoàn hảo, không tì vết
+alleviate|verb|làm giảm nhẹ
+contradiction|noun|sự mâu thuẫn
+plight|noun|cảnh ngộ
+slander|noun|lời vu khống
+offset|verb|bù lại
+flannel|noun|vải nỉ mỏng
+slab|noun|phiến, tấm dày
+verification|noun|sự xác minh
+elevation|noun|độ cao
+extremist|noun|kẻ cực đoan
+rigorous|adjective|nghiêm ngặt, khắt khe
+incline|noun|dốc; có xu hướng
+compress|verb|nén, ép
+hem|noun|viền áo, gấu quần
+afloat|adjective|nổi; trụ được (tài chính)
+unworthy|adjective|không xứng đáng
+dreary|adjective|buồn tẻ, ảm đạm
+sufficiently|adverb|đủ
+flicker|verb|nhấp nháy, bập bùng
+timing|noun|sự canh thời điểm
+creak|verb|kêu cót két
+unprepared|adjective|chưa chuẩn bị
+extracurricular|adjective|ngoại khóa
+recharge|verb|sạc lại
+ceremonial|adjective|(thuộc) nghi lễ
+ensign|noun|cờ hiệu; thiếu úy hải quân
+feeble|adjective|yếu ớt
+frontal|adjective|phía trước, trực diện
+mediocre|adjective|tầm thường, xoàng
+tedious|adjective|tẻ nhạt
+fitting|adjective|phù hợp; thử đồ
+recuperate|verb|hồi phục sức khỏe
+plainly|adverb|rõ ràng, đơn giản
+affirm|verb|khẳng định
+oversleep|verb|ngủ quên
+provocative|adjective|khiêu khích
+battleship|noun|thiết giáp hạm
+rate|noun|tỷ lệ, tốc độ; giá
+second|noun|giây; thứ hai
+long|adjective|dài, lâu
+fart|verb|đánh rắm
+abandon|verb|từ bỏ, bỏ rơi
+retro|adjective|hoài cổ, phong cách xưa
+what's up|phrase|có gì mới không? dạo này sao?
+how are you|phrase|bạn khỏe không?
+how much|phrase|bao nhiêu (tiền, lượng)?
+how many|phrase|bao nhiêu (số đếm)?
+how long|phrase|bao lâu?
+see you later|phrase|hẹn gặp lại
+nice to meet you|phrase|rất vui được gặp bạn
+no problem|phrase|không có gì, không sao
+i don't know|phrase|tôi không biết
+i don't understand|phrase|tôi không hiểu
+excuse me|phrase|xin lỗi (khi hỏi, làm phiền)
+you're welcome|phrase|không có chi
+take your time|phrase|cứ từ từ
+let me see|phrase|để tôi xem
+i'd like to|phrase|tôi muốn (lịch sự)
+could you repeat that|phrase|bạn nhắc lại được không?
+speak slowly|phrase|nói chậm lại
