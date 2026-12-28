@@ -31,11 +31,11 @@ node tools/build-data.mjs /tmp/src/node_modules
 
 ## App Android
 
-Thư mục `android/` gói trang web thành app chạy ngoại tuyến, không xin quyền nào, đọc từ bằng giọng của máy (Android 8 trở lên).
+Thư mục `android/` là app native (Kotlin, Jetpack Compose), chạy ngoại tuyến, không xin quyền nào, đọc từ bằng giọng của máy (Android 8 trở lên). App dùng chung `data.js` và mã sao lưu tiến độ với trang web.
 
 ```sh
 cd android
-ANDROID_HOME=... VANTU_KEYSTORE=/đường/dẫn/vantu.jks VANTU_KEYPASS=... gradle assembleRelease
+ANDROID_HOME=... VANTU_KEYSTORE=/đường/dẫn/vantu.jks VANTU_KEYPASS=... gradle testDebugUnitTest assembleRelease
 ```
 
 Cần JDK 17+, Gradle 8.9+, Android SDK 34. Tăng `versionCode` mỗi lần phát hành và luôn dùng cùng một khóa ký; đừng đưa khóa lên repo.

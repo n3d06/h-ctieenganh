@@ -1,0 +1,143 @@
+package vn.vantu.app
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.LocalDate
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w411dp-h860dp-xhdpi")
+class AppTest {
+    @get:Rule val ui = createAndroidComposeRule<ComponentActivity>()
+
+    private val file = File.createTempFile("progress", ".json").apply { delete() }
+    private var day = LocalDate.of(2026, 1, 1)
+    private val dict by lazy { Dictionary.load(ApplicationProvider.getApplicationContext()) }
+    private fun store() = Store(dict, file) { day }
+
+    private fun finishLesson(st: Store, wrongOnce: Boolean = false): Session {
+        val s = Session.learn(dict, st, dict.words)!!
+        var miss = wrongOnce
+        var guard = 0
+        while (s.phase != Phase.END && guard++ < 500) when (s.step) {
+            Step.NEW -> s.study()
+            Step.TYPE -> { s.type(if (miss) "zzz" else s.word.text.uppercase()); miss = false; s.next() }
+            else -> { s.choose(s.options.indexOf(s.word)); s.next() }
+        }
+        return s
+    }
+
+    @Test fun loadsAllWords() {
+        assertEquals(10_000, dict.words.size)
+        assertEquals(10_000, dict.byText.size)
+        assertEquals(TOPICS.keys, dict.byTopic.keys)
+        assertEquals("kitchen", dict.search("nhà bếp").first().text)
+        assertEquals("run", dict.search("run").first().text)
+    }
+
+    @Test fun lessonThenReview() {
+        val st = store()
+        assertEquals(334, st.plan().quota)
+        val s = finishLesson(st, wrongOnce = true)
+        assertEquals(20, s.added); assertEquals(1, s.wrong.size); assertEquals(60, s.done)
+        assertEquals(314, st.plan().need)
+        assertTrue(st.due().isEmpty())
+        day = day.plusDays(1)
+        assertEquals(20, st.due().size)
+        assertEquals(1, st.streak())
+        val r = Session.review(dict, st, dict.words)!!
+        val forgot = r.word
+        r.reveal(); r.grade(false)
+        while (r.phase != Phase.END) { r.reveal(); r.grade(true) }
+        assertEquals(1, st.mark(forgot)!!.box)
+        assertEquals(20, st.log().reviewed)
+        assertEquals(20, st.plan().done)
+        assertEquals(2, st.streak())
+    }
+
+    @Test fun knownWordsAreReplaced() {
+        val st = store()
+        val s = Session.learn(dict, st, dict.words)!!
+        repeat(3) { s.alreadyKnown() }
+        assertEquals(60, s.total); assertEquals(3, s.known); assertEquals(dict.words[22], s.word)
+        val few = Session.learn(dict, st, dict.words.takeLast(2))!!
+        few.alreadyKnown(); few.alreadyKnown()
+        assertEquals(Phase.END, few.phase)
+    }
+
+    @Test fun savesAndRestores() {
+        val st = store(); finishLesson(st); st.save()
+        val until = System.currentTimeMillis() + 5000
+        while (!file.exists() && System.currentTimeMillis() < until) Thread.sleep(20)
+        assertEquals(20, store().plan().done)
+        val other = Store(dict, File(file.path + "2")) { day }
+        assertFalse(other.import("rác")); assertTrue(other.import(st.export()))
+        assertEquals(20, other.plan().done)
+        // mã từ trang web
+        val web = Store(dict, File(file.path + "3")) { day }
+        assertTrue(web.import("""{"w":{"you":[2,20455,1767200000],"khongco":[1,1,1]},"log":{"2026-01-01":{"n":1,"r":0,"s":3}},"meta":{"target":3000,"days":60,"start":"2026-01-01","rate":0.9,"voice":"x","auto":false,"typing":true,"upd":1767200000}}"""))
+        assertEquals(1, web.plan().done); assertEquals(3000, web.settings.target); assertFalse(web.settings.autoSpeak)
+    }
+
+    private fun shot(name: String) {
+        val dir = System.getenv("SHOTS") ?: return
+        ui.waitForIdle()
+        val v = ui.activity.window.decorView
+        val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        ui.runOnUiThread { v.draw(Canvas(b)) }
+        File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun walk(suffix: String) {
+        val said = mutableListOf<String>()
+        val m = AppModel(dict, store(), { t, _ -> said += t }, {})
+        ui.setContent { AppTheme { App(m) } }
+        ui.onNodeWithText("Còn 334 từ mới hôm nay").assertExists(); shot("today$suffix")
+        ui.onNodeWithText("Học 20 từ tiếp theo").performClick()
+        ui.onNodeWithText("Từ mới").assertExists(); shot("new$suffix")
+        assertEquals(listOf("you"), said)
+        ui.onNodeWithContentDescription("Nghe: you").performClick()
+        assertEquals(2, said.size)
+        repeat(5) { ui.onNodeWithText("Học từ này").performClick() }
+        val s = m.session!!
+        val bad = s.options.indexOfFirst { it !== s.word }
+        ui.onNodeWithText(s.options[bad].meaning).performClick()
+        ui.onNodeWithText("Tiếp tục").assertExists(); shot("wrong$suffix")
+        ui.runOnIdle { m.closeSession(); while (m.session == null) m.session = finishLessonUntilTyping(m) }
+        ui.onNodeWithText("Gõ từ tiếng Anh").assertExists()
+        ui.onNode(hasSetTextAction()).performTextInput(m.session!!.word.text); shot("type$suffix")
+        ui.onNodeWithText("Kiểm tra").performClick()
+        ui.waitForIdle()
+        assertEquals(1, m.session!!.added)
+        ui.runOnIdle { m.closeSession() }
+        ui.onNodeWithText("Chủ đề").performClick(); shot("topics$suffix")
+        ui.onNode(hasSetTextAction()).performTextInput("nhà bếp")
+        ui.onNodeWithText("kitchen").assertExists()
+        ui.runOnIdle { m.query = ""; m.topic = "anuong" }
+        ui.onNodeWithText("Ăn uống").assertExists(); shot("topic$suffix")
+        ui.onNodeWithText("Tiến độ").performClick(); shot("progress$suffix")
+        ui.onNodeWithText("Nghe thử").performScrollTo().performClick()
+        assertEquals("Hello, nice to meet you", said.last())
+    }
+
+    private fun finishLessonUntilTyping(m: AppModel): Session {
+        val s = Session.learn(dict, m.store, dict.words)!!
+        while (s.step != Step.TYPE) if (s.step == Step.NEW) s.study() else { s.choose(s.options.indexOf(s.word)); s.next() }
+        return s
+    }
+
+    @Test fun screensLight() = walk("")
+    @Test @Config(qualifiers = "w360dp-h720dp-night-xhdpi", fontScale = 1.3f) fun screensDarkLargeText() = walk("-dark")
+}

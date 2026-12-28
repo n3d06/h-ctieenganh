@@ -1,4 +1,8 @@
-plugins { id "com.android.application" version "8.7.3" }
+plugins {
+    id "com.android.application"
+    id "org.jetbrains.kotlin.android"
+    id "org.jetbrains.kotlin.plugin.compose"
+}
 
 // Khóa ký: đặt VANTU_KEYSTORE và VANTU_KEYPASS; không có thì bản release không được ký
 def keyFile = System.getenv("VANTU_KEYSTORE")
@@ -10,8 +14,8 @@ android {
         applicationId "vn.vantu.app"
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "2.0"
     }
     signingConfigs {
         release {
@@ -23,15 +27,36 @@ android {
             }
         }
     }
-    buildTypes { release { if (keyFile) signingConfig signingConfigs.release } }
+    buildTypes {
+        release {
+            if (keyFile) signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+        }
+    }
+    buildFeatures { compose true }
+    testOptions.unitTests.includeAndroidResources = true
+    kotlinOptions { jvmTarget = "17" }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
-// Đưa trang web ở thư mục gốc vào app
-def web = layout.buildDirectory.dir("web")
-tasks.register("copyWeb", Sync) {
-    from("../..") { include "index.html", "style.css", "app.js", "data.js" }
-    into web
+dependencies {
+    implementation platform("androidx.compose:compose-bom:2024.10.01")
+    implementation "androidx.compose.material3:material3"
+    implementation "androidx.activity:activity-compose:1.9.3"
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.robolectric:robolectric:4.14.1"
+    testImplementation platform("androidx.compose:compose-bom:2024.10.01")
+    testImplementation "androidx.compose.ui:ui-test-junit4"
+    debugImplementation "androidx.compose.ui:ui-test-manifest"
 }
-android.sourceSets.main.assets.srcDir web
-tasks.named("preBuild") { dependsOn "copyWeb" }
+
+// Dùng chung bộ từ với trang web
+def words = layout.buildDirectory.dir("words")
+tasks.register("copyWords", Sync) {
+    from("../..") { include "data.js" }
+    into words
+}
+android.sourceSets.main.assets.srcDir words
+tasks.named("preBuild") { dependsOn "copyWords" }

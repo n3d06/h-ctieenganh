@@ -120,13 +120,13 @@ const bar = p => `<div class="bar"><i style="width:${p > 0 ? Math.max(p, .7).toF
 let toastT;
 function toast(t) { $("#toast").textContent = t; clearTimeout(toastT); toastT = setTimeout(() => $("#toast").textContent = "", 3500); }
 
-// Đọc thành tiếng: app Android dùng giọng của máy; web dùng giọng trình duyệt, nếu im lặng thì dùng giọng Claude (khi có)
-const app = window.AndroidApp, synth = window.speechSynthesis;
-const voices = () => app ? [] : (synth?.getVoices() || []).filter(v => /^en/i.test(v.lang));
+// Đọc thành tiếng: dùng giọng trình duyệt, nếu im lặng thì dùng giọng Claude (khi có)
+const synth = window.speechSynthesis;
+const voices = () => (synth?.getVoices() || []).filter(v => /^en/i.test(v.lang));
 let cloud = null, useCloud = !synth, sayN = 0, utter = null;
 (async () => { try { cloud = await window.claude?.use?.("tts") || null; } catch { } })();
 const noVoice = () => toast("Không phát được tiếng ở đây. Hãy dùng app Android hoặc mở trang bằng Chrome.");
-function hush() { sayN++; if (app) app.stop(); else { synth?.cancel(); try { cloud?.stop(); } catch { } } }
+function hush() { sayN++; synth?.cancel(); try { cloud?.stop(); } catch { } }
 async function sayCloud(text) {
   if (!cloud) return noVoice();
   const n = sayN;
@@ -134,7 +134,6 @@ async function sayCloud(text) {
   catch (e) { if (n === sayN && /not_granted|unavailable|rate_limited/.test(e?.code)) noVoice(); }
 }
 function say(text) {
-  if (app) return app.speak(text, S.meta.rate);
   hush();
   const n = sayN;
   if (useCloud) return void sayCloud(text);
@@ -195,7 +194,7 @@ const pages = {
           <form id="set">
             <label>Mục tiêu<select id="target">${[1000, 3000, 5000, 10000].map(n => `<option value="${n}" ${n === m.target ? "selected" : ""}>${fmt(n)} từ</option>`).join("")}</select></label>
             <label>Số ngày<input id="days" type="number" min="7" max="365" value="${m.days}"></label>
-            ${app || !voices().length ? "" : `<label>Giọng đọc<select id="voice"><option value="">Tự chọn</option>${voices().map(v => `<option ${v.name === m.voice ? "selected" : ""} value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select></label>`}
+            ${!voices().length ? "" : `<label>Giọng đọc<select id="voice"><option value="">Tự chọn</option>${voices().map(v => `<option ${v.name === m.voice ? "selected" : ""} value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select></label>`}
             <label>Tốc độ đọc<select id="rate">${[[.7, "Chậm"], [.9, "Vừa"], [1, "Bình thường"], [1.15, "Nhanh"]].map(([v, t]) => `<option value="${v}" ${v === m.rate ? "selected" : ""}>${t}</option>`).join("")}</select></label>
             <button type="button" data-act="test">Nghe thử</button>
             <label class="check"><input id="auto" type="checkbox" ${m.auto ? "checked" : ""}>Tự đọc từ khi mở thẻ</label>
@@ -264,7 +263,7 @@ main.addEventListener("click", async e => {
     test: () => say("Hello, nice to meet you."), topics: () => { topic = null; render(); }, more: () => { shown += 60; topicPage(); },
     async export() {
       const code = JSON.stringify(S);
-      try { if (app) app.copy(code); else await navigator.clipboard.writeText(code); toast("Đã sao chép mã tiến độ"); }
+      try { await navigator.clipboard.writeText(code); toast("Đã sao chép mã tiến độ"); }
       catch { $("#code").value = code; $("#code").select(); toast("Mã nằm trong ô bên dưới, hãy sao chép thủ công"); }
     },
     import() {
@@ -416,12 +415,5 @@ addEventListener("keydown", e => {
 
 if (synth) synth.onvoiceschanged = () => { if (view === "tien-do" && !main.contains(document.activeElement)) render(); };
 
-// Nút Back của Android: đóng phiên học, rồi về trang chính; trả về false thì app tự thoát
-window.goBack = () => {
-  if (session) { close(); return true; }
-  if (topic) { topic = null; render(); return true; }
-  if (view !== "hom-nay") { location.hash = "hom-nay"; return true; }
-  return false;
-};
 render();
 }
