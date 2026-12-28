@@ -138,16 +138,13 @@ let view = "hom-nay", topic = null, query = "", shown = 60, filter = "all";
 const main = $("#main");
 const pages = {
   "hom-nay"() {
-    const p = plan(), d = due().length, l = today(), date = new Date();
-    const cover = done => { const k = Math.floor(done / 500); return k ? COVER[Math.min(k, 20) - 1] : 0; };
-    const c = cover(p.done);
+    const p = plan(), d = due().length, l = today();
     main.innerHTML = `
     <div class="today">
       <section class="sheet day" aria-label="Nhiệm vụ hôm nay">
-        <div class="top"><span>${date.toLocaleDateString("vi-VN", { weekday: "long" })}</span><span class="num">${date.toLocaleDateString("vi-VN")}</span></div>
-        <div class="top"><span>${p.over ? "Đã qua hạn, học tiếp ngày" : "Ngày thứ"}</span><span>${p.over ? "" : `trên ${S.meta.days} ngày`}</span></div>
-        <div class="big">${p.day + 1}</div>
+        <h1>${p.over ? `Ngày ${p.day + 1}` : `Ngày ${p.day + 1} trên ${S.meta.days}`}</h1>
         <p class="load">${p.need ? `Còn ${fmt(p.need)} từ mới hôm nay` : p.done >= S.meta.target ? "Đã học hết danh sách" : "Xong từ mới hôm nay"}</p>
+        ${bar(Math.min(100, pct(p.n, p.quota)))}
         <p class="sub">Đã học ${fmt(p.n)} trên ${fmt(p.quota)} từ, ôn ${fmt(l.r)} lượt, nói ${fmt(l.s)} câu</p>
         ${fresh(p.list).length ? `<button class="go" data-act="learn">Học 20 từ tiếp theo</button>` : ""}
         <div class="row">
@@ -155,21 +152,11 @@ const pages = {
           <a class="btn" href="#luyen-noi">Luyện nói</a>
         </div>
       </section>
-      <div class="side">
-        <section>
-          <h1>Học từ hay gặp nhất trước, để nói được sớm nhất</h1>
-          <p class="lead">3.000 mục đầu phủ khoảng ${Math.floor(COVER[5])}% số từ người ta nói trong phim. Phần còn lại giúp bạn nói chi tiết hơn${c ? `. Bạn đang ở mức khoảng ${Math.floor(c)}%` : ""}.</p>
-        </section>
-        <section>
-          <h2>Mỗi tờ một ngày</h2>
-          <div class="month" role="img" aria-label="Ngày ${p.day + 1} trong ${S.meta.days} ngày">${Array.from({ length: Math.min(S.meta.days, 60) }, (_, i) => `<span class="${i < p.day ? "off" : i === p.day ? "now" : ""}">${i + 1}</span>`).join("")}</div>
-          <p class="cap">${S.meta.start ? "Hôm nào học ít, số từ còn thiếu được chia đều cho những ngày còn lại." : "Ngày 1 bắt đầu khi bạn học từ đầu tiên."}</p>
-        </section>
-        <section>
-          <h2>${fmt(p.done)} trên ${fmt(S.meta.target)} từ</h2>
-          ${STAGES.filter(s => s[1] < S.meta.target).map(([n, a, b]) => { const s = W.slice(a, b), k = countLearned(s); return `<div class="stage"><b>${n}</b>${bar(pct(k, s.length))}<span class="num">${fmt(k)}</span></div>`; }).join("")}
-        </section>
-      </div>
+      <section class="side">
+        <h2>Đã học ${fmt(p.done)} trên ${fmt(S.meta.target)} từ</h2>
+        <div>${STAGES.filter(s => s[1] < S.meta.target).map(([n, a, b]) => { const s = W.slice(a, b), k = countLearned(s); return `<div class="stage"><b>${n}</b>${bar(pct(k, s.length))}<span class="num">${fmt(k)}</span></div>`; }).join("")}</div>
+        <p class="note">3.000 mục đầu phủ khoảng ${Math.floor(COVER[5])}% số từ người ta nói trong phim, nên hãy học chắc phần này trước.</p>
+      </section>
     </div>`;
   },
   "chu-de"() {
@@ -298,10 +285,7 @@ function close() { session = null; synth?.cancel(); study.hidden = true; study.i
 function next(ok) {
   const it = session.q.shift();
   if (ok) session.done++; else { session.wrong.add(it.o.w); session.q.splice(Math.min(3, session.q.length), 0, it); }
-  const old = $(".card", study), copy = old?.cloneNode(true);
   step();
-  const st = $(".stack", study);
-  if (copy && st && !matchMedia("(prefers-reduced-motion: reduce)").matches) { copy.classList.add("tear"); copy.setAttribute("aria-hidden", "true"); copy.inert = true; copy.addEventListener("animationend", () => copy.remove()); st.append(copy); }
 }
 const example = o => o.ex ? `<div class="ex"><div><p lang="en">${esc(o.ex)}</p>${o.exvi ? `<p>${esc(o.exvi)}</p>` : ""}</div>${sayBtn(o.ex)}</div>` : "";
 const head = (o, t) => `<div class="kind"><span>${t}</span><span>${TNAME[o.t]}</span></div>`;
@@ -337,7 +321,7 @@ function step() {
   }
   s.state = kind; s.lock = false;
   study.innerHTML = `<div class="bartop"><button class="quiet" data-k="exit">Thoát</button>${bar(pct(s.done, s.total))}<span class="num">${s.done}/${s.total}</span></div>
-    <div class="desk"><div class="stack"><section class="sheet card">${card}</section></div><div id="ctrl">${ctrl}</div></div>`;
+    <div class="desk"><section class="sheet card">${card}</section><div id="ctrl">${ctrl}</div></div>`;
   study.scrollTop = 0;
   if (kind === "type") $("#ti").focus({ preventScroll: true }); else ($(".go", study) || $(".opts button", study)).focus({ preventScroll: true });
   if (S.meta.auto && kind !== "type" && kind !== "pickEn") say(o.w);
