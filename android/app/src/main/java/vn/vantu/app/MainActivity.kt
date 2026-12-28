@@ -20,13 +20,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(state)
         enableEdgeToEdge()
         speaker = Speaker(this)
+        val buzzer = Buzzer(this)
         setContent {
             LaunchedEffect(Unit) {
                 val (dict, store) = withContext(Dispatchers.IO) {
                     val d = Dictionary.load(applicationContext)
                     d to Store(d, File(filesDir, "progress.json"))
                 }
-                model = AppModel(dict, store, speaker::speak, speaker::stop)
+                model = AppModel(dict, store, speaker::speak, speaker::stop, buzzer::play)
             }
             AppTheme { App(model) }
         }

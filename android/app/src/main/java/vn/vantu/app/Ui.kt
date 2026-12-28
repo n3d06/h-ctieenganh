@@ -57,15 +57,16 @@ enum class Tab(val label: String, val icon: Int) {
     TODAY("Hôm nay", R.drawable.ic_today), TOPICS("Chủ đề", R.drawable.ic_topics), PROGRESS("Tiến độ", R.drawable.ic_progress)
 }
 
-class AppModel(val dict: Dictionary, val store: Store, private val speak: (String, Float) -> Unit, val hush: () -> Unit) {
+class AppModel(val dict: Dictionary, val store: Store, private val speak: (Int, Float) -> Unit, val hush: () -> Unit, private val vibrate: (Buzz) -> Unit) {
     var tab by mutableStateOf(Tab.TODAY)
     var topic by mutableStateOf<String?>(null)
     var session by mutableStateOf<Session?>(null)
     var query by mutableStateOf("")
 
-    fun say(text: String) = speak(text, store.settings.rate)
-    fun learn(pool: List<Word>) { session = Session.learn(dict, store, pool) }
-    fun review(pool: List<Word>) { session = Session.review(dict, store, pool) }
+    fun say(w: Word) = speak(w.index, store.settings.rate)
+    fun buzz(kind: Buzz) { if (store.settings.vibrate) vibrate(kind) }
+    fun learn(pool: List<Word>) { buzz(Buzz.TAP); session = Session.learn(dict, store, pool) }
+    fun review(pool: List<Word>) { buzz(Buzz.TAP); session = Session.review(dict, store, pool) }
     fun closeSession() { hush(); store.save(); session = null }
 }
 
@@ -128,7 +129,7 @@ private fun BigButton(text: String, modifier: Modifier = Modifier, enabled: Bool
 }
 
 @Composable
-private fun Speak(m: AppModel, w: Word) = IconButton({ m.say(w.text) }) {
+private fun Speak(m: AppModel, w: Word) = IconButton({ m.say(w) }) {
     Icon(painterResource(R.drawable.ic_volume), "Nghe: ${w.text}", tint = MaterialTheme.colorScheme.primary)
 }
 
@@ -273,10 +274,12 @@ private fun ProgressScreen(m: AppModel) = Page {
     Choice("Mục tiêu", Store.TARGETS.map { it to "${fmt(it)} từ" }, s.target) { v -> store.update { it.copy(target = v) } }
     Choice("Số ngày", listOf(30, 45, 60, 90, 180).let { if (s.days in it) it else (it + s.days).sorted() }.map { it to "$it ngày" }, s.days) { v -> store.update { it.copy(days = v) } }
     Heading("Giọng đọc và kiểm tra")
-    Choice("Tốc độ đọc", listOf(0.7f to "Chậm", 0.9f to "Vừa", 1f to "Bình thường", 1.15f to "Nhanh"), s.rate) { v -> store.update { it.copy(rate = v) }; m.say("Nice to meet you") }
-    BigButton("Nghe thử", Modifier.fillMaxWidth(), main = false) { m.say("Hello, nice to meet you") }
+    val sample = m.dict.byText["vocabulary"] ?: m.dict.words.first()
+    Choice("Tốc độ đọc", listOf(0.7f to "Chậm", 0.9f to "Vừa", 1f to "Bình thường", 1.15f to "Nhanh"), s.rate) { v -> store.update { it.copy(rate = v) }; m.say(sample) }
+    BigButton("Nghe thử", Modifier.fillMaxWidth(), main = false) { m.say(sample) }
     Toggle("Tự đọc từ khi mở thẻ", s.autoSpeak) { v -> store.update { it.copy(autoSpeak = v) } }
     Toggle("Kiểm tra bằng cách gõ từ", s.typing) { v -> store.update { it.copy(typing = v) } }
+    Toggle("Rung khi bấm và khi trả lời", s.vibrate) { v -> store.update { it.copy(vibrate = v) }; m.buzz(Buzz.RIGHT) }
     Heading("Sao lưu")
     Soft("Tiến độ nằm trên máy này. Sao chép mã để chuyển sang máy khác hoặc sang trang web.")
     BigButton("Sao chép mã tiến độ", Modifier.fillMaxWidth(), main = false) { clipboard.setText(AnnotatedString(store.export())); note = "Đã sao chép mã tiến độ" }
@@ -286,7 +289,7 @@ private fun ProgressScreen(m: AppModel) = Page {
     }
     if (note.isNotEmpty()) Text(note, fontWeight = FontWeight.Medium)
     TextButton({ asking = true }) { Text("Xóa tiến độ", color = MaterialTheme.colorScheme.error) }
-    Soft("Nghĩa và phiên âm: Wiktionary, qua bộ dữ liệu Langle (CC BY-SA 4.0), một phần nghĩa do AI soạn. Chủ đề: WordNet 3.1. Tần suất văn nói: SUBTLEX-US.")
+    Soft("Nghĩa và phiên âm: Wiktionary, qua bộ dữ liệu Langle (CC BY-SA 4.0), một phần nghĩa do AI soạn. Chủ đề: WordNet 3.1. Tần suất văn nói: SUBTLEX-US. Giọng đọc: tạo bằng Kokoro-82M (Apache 2.0).")
     if (asking) AlertDialog(
         onDismissRequest = { asking = false }, title = { Text("Xóa toàn bộ tiến độ?") }, text = { Text("Bạn sẽ học lại từ đầu. Không khôi phục được nếu chưa sao chép mã.") },
         confirmButton = { TextButton({ store.reset(); store.save(); asking = false; note = "Đã xóa tiến độ" }) { Text("Xóa") } },
@@ -333,9 +336,10 @@ private fun ColumnScope.Question(m: AppModel, s: Session) {
     val phase = s.phase
     var answer by remember { mutableStateOf("") }
     val hideWord = s.step == Step.TYPE || s.step == Step.PICK_WORD
-    LaunchedEffect(Unit) { if (m.store.settings.autoSpeak && !hideWord) m.say(w.text) }
+    LaunchedEffect(Unit) { if (m.store.settings.autoSpeak && !hideWord) m.say(w) }
     LaunchedEffect(phase) {
-        if (phase == Phase.RIGHT || phase == Phase.WRONG) m.say(w.text)
+        if (phase == Phase.RIGHT) m.buzz(Buzz.RIGHT) else if (phase == Phase.WRONG) m.buzz(Buzz.WRONG)
+        if (phase == Phase.RIGHT || phase == Phase.WRONG) m.say(w)
         if (phase == Phase.RIGHT) { delay(800); s.next() }
     }
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
@@ -375,9 +379,9 @@ private fun ColumnScope.Question(m: AppModel, s: Session) {
         when {
             phase == Phase.WRONG -> BigButton("Tiếp tục", half) { s.next() }
             phase == Phase.RIGHT -> Unit
-            s.step == Step.NEW -> { BigButton("Biết rồi", half, main = false) { s.alreadyKnown() }; BigButton("Học từ này", half) { s.study() } }
-            phase == Phase.REVEALED -> { BigButton("Quên", half, main = false) { s.grade(false) }; BigButton("Nhớ", half) { s.grade(true) } }
-            s.step == Step.FLIP -> BigButton("Xem nghĩa", half) { s.reveal() }
+            s.step == Step.NEW -> { BigButton("Biết rồi", half, main = false) { m.buzz(Buzz.TAP); s.alreadyKnown() }; BigButton("Học từ này", half) { m.buzz(Buzz.TAP); s.study() } }
+            phase == Phase.REVEALED -> { BigButton("Quên", half, main = false) { m.buzz(Buzz.WRONG); s.grade(false) }; BigButton("Nhớ", half) { m.buzz(Buzz.RIGHT); s.grade(true) } }
+            s.step == Step.FLIP -> BigButton("Xem nghĩa", half) { m.buzz(Buzz.TAP); s.reveal() }
             s.step == Step.TYPE -> { BigButton("Không nhớ", half, main = false) { s.giveUp() }; BigButton("Kiểm tra", half, answer.isNotBlank()) { s.type(answer) } }
         }
     }
@@ -387,7 +391,7 @@ private fun ColumnScope.Question(m: AppModel, s: Session) {
 private fun ColumnScope.Finish(m: AppModel, s: Session) {
     val need = remember { m.store.plan().need }
     val left = remember { s.remaining() }
-    LaunchedEffect(Unit) { m.store.save() }
+    LaunchedEffect(Unit) { m.store.save(); m.buzz(Buzz.DONE) }
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
         Panel {
             Title(if (s.review) "Đã ôn ${fmt(s.total)} từ" else "Thêm ${fmt(s.added + s.known)} từ")

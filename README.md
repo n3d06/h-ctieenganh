@@ -31,7 +31,7 @@ node tools/build-data.mjs /tmp/src/node_modules
 
 ## App Android
 
-Thư mục `android/` là app native (Kotlin, Jetpack Compose), chạy ngoại tuyến, không xin quyền nào, đọc từ bằng giọng của máy (Android 8 trở lên). App dùng chung `data.js` và mã sao lưu tiến độ với trang web.
+Thư mục `android/` là app native (Kotlin, Jetpack Compose), chạy ngoại tuyến, chỉ xin quyền rung, có sẵn tiếng đọc của mọi từ (Android 8 trở lên). Tiếng đọc nằm ở `android/app/src/main/assets/voice.{bin,idx}`, tạo bằng `tools/build-voice.mjs` theo đúng thứ tự trong `data.js`: đổi `data.js` thì phải tạo lại. App dùng chung `data.js` và mã sao lưu tiến độ với trang web.
 
 ```sh
 cd android

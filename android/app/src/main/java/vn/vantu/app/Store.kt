@@ -21,7 +21,7 @@ class Mark(val box: Int, val due: Long, val updated: Long)
 class DayLog(val fresh: Int = 0, val reviewed: Int = 0)
 data class Settings(
     val target: Int = 10_000, val days: Int = 30, val start: String = "", val rate: Float = 0.9f,
-    val autoSpeak: Boolean = true, val typing: Boolean = true, val updated: Long = 0,
+    val autoSpeak: Boolean = true, val typing: Boolean = true, val vibrate: Boolean = true, val updated: Long = 0,
 )
 class Plan(val day: Int, val over: Boolean, val done: Int, val today: Int, val quota: Int) {
     val need get() = maxOf(0, quota - today)
@@ -99,7 +99,7 @@ class Store(private val dict: Dictionary, file: File, private val today: () -> L
         put("log", JSONObject().also { o -> logs.forEach { (k, l) -> o.put(k, JSONObject().put("n", l.fresh).put("r", l.reviewed)) } })
         val s = settings
         put("meta", JSONObject().put("target", s.target).put("days", s.days).put("start", s.start).put("rate", Math.round(s.rate * 100) / 100.0)
-            .put("auto", s.autoSpeak).put("typing", s.typing).put("upd", s.updated))
+            .put("auto", s.autoSpeak).put("typing", s.typing).put("vib", s.vibrate).put("upd", s.updated))
     }.toString()
 
     /** Trả về false nếu mã không đúng. Từ nào sửa sau thì giữ. */
@@ -132,7 +132,7 @@ class Store(private val dict: Dictionary, file: File, private val today: () -> L
                 days = m.optInt("days").takeIf { it in 7..365 } ?: 30,
                 start = m.optString("start").takeIf { runCatching { LocalDate.parse(it) }.isSuccess } ?: "",
                 rate = m.optDouble("rate", 0.9).toFloat().coerceIn(0.5f, 1.2f),
-                autoSpeak = m.optBoolean("auto", true), typing = m.optBoolean("typing", true), updated = m.optLong("upd"),
+                autoSpeak = m.optBoolean("auto", true), typing = m.optBoolean("typing", true), vibrate = m.optBoolean("vib", true), updated = m.optLong("upd"),
             )
         }
         changed()

@@ -1,3 +1,4 @@
 <resources>
-    <string name="no_voice">Máy chưa có giọng đọc tiếng Anh. Vào Cài đặt, tìm \"Chuyển văn bản thành giọng nói\", chọn Google rồi tải tiếng Anh.</string>
+    <string name="muted">Âm lượng media đang tắt, hãy bấm phím tăng âm lượng</string>
+    <string name="cannot_play">Không phát được tiếng, hãy bấm loa lần nữa</string>
 </resources>

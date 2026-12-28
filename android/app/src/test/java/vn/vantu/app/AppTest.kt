@@ -91,6 +91,16 @@ class AppTest {
         assertEquals(1, web.plan().done); assertEquals(3000, web.settings.target); assertFalse(web.settings.autoSpeak)
     }
 
+    @Test fun everyWordHasAudio() {
+        val assets = ApplicationProvider.getApplicationContext<android.content.Context>().assets
+        val sizes = java.nio.ByteBuffer.wrap(assets.open("voice.idx").readBytes()).asIntBuffer()
+        assertEquals(dict.words.size, sizes.remaining())
+        val sound = assets.open("voice.bin").readBytes()
+        var at = 0
+        while (sizes.hasRemaining()) { assertEquals("OggS", String(sound, at, 4)); at += sizes.get() }
+        assertEquals(sound.size, at)
+    }
+
     private fun shot(name: String) {
         val dir = System.getenv("SHOTS") ?: return
         ui.waitForIdle()
@@ -102,7 +112,8 @@ class AppTest {
 
     private fun walk(suffix: String) {
         val said = mutableListOf<String>()
-        val m = AppModel(dict, store(), { t, _ -> said += t }, {})
+        val buzzes = mutableListOf<Buzz>()
+        val m = AppModel(dict, store(), { i, _ -> said += dict.words[i].text }, {}, { buzzes += it })
         ui.setContent { AppTheme { App(m) } }
         ui.onNodeWithText("Còn 334 từ mới hôm nay").assertExists(); shot("today$suffix")
         ui.onNodeWithText("Học 20 từ tiếp theo").performClick()
@@ -114,7 +125,7 @@ class AppTest {
         val s = m.session!!
         val bad = s.options.indexOfFirst { it !== s.word }
         ui.onNodeWithText(s.options[bad].meaning).performClick()
-        ui.onNodeWithText("Tiếp tục").assertExists(); shot("wrong$suffix")
+        ui.onNodeWithText("Tiếp tục").assertExists(); assertEquals(Buzz.WRONG, buzzes.last()); assertTrue(Buzz.TAP in buzzes); shot("wrong$suffix")
         ui.runOnIdle { m.closeSession(); while (m.session == null) m.session = finishLessonUntilTyping(m) }
         ui.onNodeWithText("Gõ từ tiếng Anh").assertExists()
         ui.onNode(hasSetTextAction()).performTextInput(m.session!!.word.text); shot("type$suffix")
@@ -129,7 +140,11 @@ class AppTest {
         ui.onNodeWithText("Ăn uống").assertExists(); shot("topic$suffix")
         ui.onNodeWithText("Tiến độ").performClick(); shot("progress$suffix")
         ui.onNodeWithText("Nghe thử").performScrollTo().performClick()
-        assertEquals("Hello, nice to meet you", said.last())
+        assertEquals("vocabulary", said.last())
+        val n = buzzes.size
+        ui.onNodeWithText("Rung khi bấm và khi trả lời").performScrollTo().performClick()
+        ui.runOnIdle { m.buzz(Buzz.TAP) }
+        assertEquals(n, buzzes.size)
     }
 
     private fun finishLessonUntilTyping(m: AppModel): Session {
