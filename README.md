@@ -9,7 +9,6 @@ Mở `index.html` bằng trình duyệt là dùng được, không cần cài đ
 - **Hôm nay**: mỗi lượt 20 từ, gồm xem thẻ, chọn nghĩa, gõ lại từ. Từ đã biết thì bấm "Biết rồi" để bỏ qua.
 - **Ôn**: ôn ngắt quãng sau 1, 2, 4, 8, 16, 30, 60 ngày.
 - **Chủ đề**: học theo hạng mục, tìm kiếm Anh–Việt.
-- **Luyện nói**: nghe mẫu, nói lại, máy so từng từ (cần Chrome hoặc Safari và micro).
 - **Tiến độ**: đổi mục tiêu, số ngày, giọng đọc; sao lưu bằng mã.
 
 ## Tệp
@@ -18,6 +17,7 @@ Mở `index.html` bằng trình duyệt là dùng được, không cần cài đ
 |---|---|
 | `index.html`, `style.css`, `app.js` | Trang web |
 | `data.js` | Bộ từ, được tạo tự động |
+| `android/` | App Android |
 | `tools/build-data.mjs` | Tạo lại `data.js` |
 | `tools/meanings.txt` | Nghĩa soạn tay (`từ\|loại\|nghĩa`), ưu tiên hơn nguồn |
 | `tools/topics.txt`, `tools/blocked.txt` | Sửa chủ đề, loại bỏ từ |
@@ -26,9 +26,19 @@ Tạo lại dữ liệu:
 
 ```sh
 npm i --prefix /tmp/src @langle/en-vi@2026.1224.2 @langle/en@2026.1224.2 wordnet-db subtlex-word-frequencies
-curl -Lo /tmp/src/tatoeba.csv https://huggingface.co/datasets/kornwtp/tatoeba-vie-bitextmining/resolve/main/Tatoeba.en-vi.csv
-node tools/build-data.mjs /tmp/src/node_modules /tmp/src/tatoeba.csv
+node tools/build-data.mjs /tmp/src/node_modules
 ```
+
+## App Android
+
+Thư mục `android/` gói trang web thành app chạy ngoại tuyến, không xin quyền nào, đọc từ bằng giọng của máy (Android 8 trở lên).
+
+```sh
+cd android
+ANDROID_HOME=... VANTU_KEYSTORE=/đường/dẫn/vantu.jks VANTU_KEYPASS=... gradle assembleRelease
+```
+
+Cần JDK 17+, Gradle 8.9+, Android SDK 34. Tăng `versionCode` mỗi lần phát hành và luôn dùng cùng một khóa ký; đừng đưa khóa lên repo.
 
 ## Nguồn dữ liệu
 
@@ -36,8 +46,5 @@ node tools/build-data.mjs /tmp/src/node_modules /tmp/src/tatoeba.csv
 
 - Nghĩa, phiên âm, loại từ, tần suất: `@langle/en-vi`, `@langle/en` (CC BY-SA 4.0), từ Wiktionary và các nguồn ghi trong gói đó; một phần nghĩa do AI soạn.
 - Khoảng 1500 nghĩa trong `tools/meanings.txt` do AI soạn, chưa được người hiệu đính.
-- Câu song ngữ: Tatoeba (CC BY 2.0).
-- Chủ đề và câu ví dụ tiếng Anh: WordNet 3.1, Princeton University.
+- Chủ đề: WordNet 3.1, Princeton University.
 - Tần suất văn nói: SUBTLEX-US, qua gói `subtlex-word-frequencies`.
-
-Khoảng 3.100 mục có câu song ngữ, 2.300 mục chỉ có câu tiếng Anh, số còn lại chưa có câu ví dụ.

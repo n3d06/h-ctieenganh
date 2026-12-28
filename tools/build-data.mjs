@@ -1,9 +1,9 @@
 // Tạo data.js (10.000 mục từ) từ các nguồn mở. Xem README để biết cách chạy lại.
-// node tools/build-data.mjs <node_modules> <tatoeba.en-vi.csv>
+// node tools/build-data.mjs <node_modules>
 import fs from "node:fs";
 import path from "node:path";
 
-const [, , NM, TATOEBA] = process.argv;
+const [, , NM] = process.argv;
 const here = path.dirname(new URL(import.meta.url).pathname);
 const L = f => JSON.parse(fs.readFileSync(`${NM}/@langle/${f}`, "utf8"));
 const TOTAL = 10000, PHRASES = 900;
@@ -157,33 +157,6 @@ for (const w of [...phr.common, ...fix.keys(), ...Object.keys(phr.more)].sort((a
   phrases.push({ w, p: m[0], m: m[1], phrase: true });
 }
 
-// ---- Câu ví dụ
-const pairs = []; {
-  const txt = fs.readFileSync(TATOEBA, "utf8"), re = /(?:"((?:[^"]|"")*)"|([^",\n]*)),(?:"((?:[^"]|"")*)"|([^\n]*))\n/g;
-  let x; while ((x = re.exec(txt))) { const f = (q, r) => (q ?? r ?? "").replace(/""/g, '"').trim(); pairs.push([f(x[1], x[2]), f(x[3], x[4])]); }
-}
-const tok = s => s.toLowerCase().replace(/’/g, "'").match(/[a-z]+(?:[-'][a-z]+)*/g) || [];
-const byLemma = new Map();
-pairs.forEach(([en, vi], i) => {
-  if (en.length < 12 || en.length > 90 || !vi || /\b(sex|kill|suicide|fuck|shit|damn|rape|Hitler)/i.test(en) || /mày|tụi bây|thằng|địt|đéo/i.test(vi)) return;
-  for (const t of new Set(tok(en).flatMap(t => [t, Object.hasOwn(lemmas, t) ? lemmas[t] : t]))) (byLemma.get(t) || byLemma.set(t, []).get(t)).push(i);
-});
-const used = new Map();
-function example(o) {
-  const c = o.phrase
-    ? (byLemma.get(o.w.split(" ")[0]) || []).filter(i => ` ${tok(pairs[i][0]).join(" ")} `.includes(` ${o.w} `))
-    : byLemma.get(o.w) || [];
-  let best, bs = Infinity;
-  for (const i of c) { const s = (used.get(i) || 0) * 40 + Math.abs(pairs[i][0].length - 32); if (s < bs) bs = s, best = i; }
-  if (best !== undefined) { used.set(best, (used.get(best) || 0) + 1); return pairs[best]; }
-  const p = { noun: "n", verb: "v", adjective: "a", adverb: "r" }[o.p], s = p && first(o.w, p);
-  if (s) {
-    const stem = o.w.slice(0, Math.max(3, o.w.length - 2));
-    const q = (s.gloss.match(/"[^"]+"/g) || []).map(x => x.slice(1, -1)).find(x => x.toLowerCase().includes(stem) && x.length < 100);
-    if (q) return [q];
-  }
-}
-
 // ---- Xuất: từ xếp theo tần suất, cụm từ rải đều vào lộ trình
 const base = words.slice(0, TOTAL - phrases.length), out = [];
 const step = base.length / phrases.length;
@@ -191,15 +164,13 @@ let pi = 0;
 base.forEach((o, i) => { out.push(o); if (i + 1 >= (pi + 1) * step && pi < phrases.length) out.push(phrases[pi++]); });
 while (pi < phrases.length) out.push(phrases[pi++]);
 const PSHORT = { noun: "n", verb: "v", adjective: "adj", adverb: "adv", preposition: "prep", pronoun: "pron", conjunction: "conj", determiner: "det", interjection: "int", numeral: "num", auxiliary: "aux", phrase: "phr" };
-const stat = {}, st = { ipa: 0, vi: 0, en: 0 };
+const stat = {}, st = { ipa: 0 };
 const rows = out.map(o => {
   const t = o.phrase ? (o.p === "verb" ? "cumdongtu" : "giaotiep") : topicOf(o.w, o.p);
   stat[t] = (stat[t] || 0) + 1;
   const sp = cleanIpa(ipa[o.w]) || (o.phrase ? "" : "");
-  const ex = example(o) || [];
-  if (sp) st.ipa++; if (ex[1]) st.vi++; else if (ex[0]) st.en++;
-  const r = [o.w.replace(/^i(?= |'|$)/, "I"), PSHORT[o.p] || "phr", sp || "", o.m, t, ex[0] || "", ex[1] || ""];
-  while (!r.at(-1)) r.pop();
+  if (sp) st.ipa++;
+  const r = [o.w.replace(/^i(?= |'|$)/, "I"), PSHORT[o.p] || "phr", sp || "", o.m, t];
   return r;
 });
 if (new Set(rows.map(r => r[0])).size !== rows.length) throw new Error("trùng từ");
@@ -209,6 +180,6 @@ const FRAG = new Set("s t m re ll ve d don didn doesn isn wasn aren weren couldn
 let total = 0; for (const [w, c] of sc) if (!FRAG.has(w) && (inList.has(w) || !Object.hasOwn(names, w))) total += c;
 const COVER = []; { let sum = 0; rows.forEach((r, i) => { sum += sc.get(r[0].toLowerCase()) || 0; if ((i + 1) % 500 === 0) COVER.push(+(sum / total * 100).toFixed(1)); }); }
 console.log("cover", COVER.join(" "));
-fs.writeFileSync(`${here}/../data.js`, "// Tạo bởi tools/build-data.mjs — nguồn và giấy phép: xem README\n// [từ, loại, IPA, nghĩa, chủ đề, câu ví dụ, bản dịch]\nwindow.VOCAB=[\n" + rows.map(r => JSON.stringify(r)).join(",\n") + "\n];\n// % lượt từ trong phụ đề phim được phủ sau mỗi 500 mục\nwindow.COVER=" + JSON.stringify(COVER) + ";\n");
+fs.writeFileSync(`${here}/../data.js`, "// Tạo bởi tools/build-data.mjs — nguồn và giấy phép: xem README\n// [từ, loại, IPA, nghĩa, chủ đề]\nwindow.VOCAB=[\n" + rows.map(r => JSON.stringify(r)).join(",\n") + "\n];\n// % lượt từ trong phụ đề phim được phủ sau mỗi 500 mục\nwindow.COVER=" + JSON.stringify(COVER) + ";\n");
 console.log(rows.length, st, stat);
 if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, base.filter(o => !fix.has(o.w) && dict[o.w][1] === 1).map(o => o.w).join(" ") + "\n");

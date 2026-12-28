@@ -1,0 +1,37 @@
+plugins { id "com.android.application" version "8.7.3" }
+
+// Khóa ký: đặt VANTU_KEYSTORE và VANTU_KEYPASS; không có thì bản release không được ký
+def keyFile = System.getenv("VANTU_KEYSTORE")
+
+android {
+    namespace "vn.vantu.app"
+    compileSdk 34
+    defaultConfig {
+        applicationId "vn.vantu.app"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        release {
+            if (keyFile) {
+                storeFile file(keyFile)
+                storePassword System.getenv("VANTU_KEYPASS")
+                keyAlias "vantu"
+                keyPassword System.getenv("VANTU_KEYPASS")
+            }
+        }
+    }
+    buildTypes { release { if (keyFile) signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+// Đưa trang web ở thư mục gốc vào app
+def web = layout.buildDirectory.dir("web")
+tasks.register("copyWeb", Sync) {
+    from("../..") { include "index.html", "style.css", "app.js", "data.js" }
+    into web
+}
+android.sourceSets.main.assets.srcDir web
+tasks.named("preBuild") { dependsOn "copyWeb" }

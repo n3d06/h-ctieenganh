@@ -1,7 +1,7 @@
 "use strict";
 {
 // ---------- Dữ liệu ----------
-const W = window.VOCAB.map((r, i) => ({ i, w: r[0], pos: r[1], ipa: r[2], vi: r[3], t: r[4], ex: r[5] || "", exvi: r[6] || "" }));
+const W = window.VOCAB.map((r, i) => ({ i, w: r[0], pos: r[1], ipa: r[2], vi: r[3], t: r[4] }));
 const byWord = new Map(W.map(o => [o.w, o]));
 const POS = { n: "danh từ", v: "động từ", adj: "tính từ", adv: "trạng từ", prep: "giới từ", pron: "đại từ", conj: "liên từ", det: "từ hạn định", int: "thán từ", num: "số từ", aux: "trợ động từ", phr: "cụm từ" };
 const GROUPS = [
@@ -120,16 +120,34 @@ const bar = p => `<div class="bar"><i style="width:${p > 0 ? Math.max(p, .7).toF
 let toastT;
 function toast(t) { $("#toast").textContent = t; clearTimeout(toastT); toastT = setTimeout(() => $("#toast").textContent = "", 3500); }
 
-const synth = window.speechSynthesis;
-const voices = () => (synth?.getVoices() || []).filter(v => /^en/i.test(v.lang));
-function say(text, slow) {
-  if (!synth) return toast("Trình duyệt này không đọc được thành tiếng. Hãy thử Chrome hoặc Safari.");
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(text), vs = voices();
+// Đọc thành tiếng: app Android dùng giọng của máy; web dùng giọng trình duyệt, nếu im lặng thì dùng giọng Claude (khi có)
+const app = window.AndroidApp, synth = window.speechSynthesis;
+const voices = () => app ? [] : (synth?.getVoices() || []).filter(v => /^en/i.test(v.lang));
+let cloud = null, useCloud = !synth, sayN = 0, utter = null;
+(async () => { try { cloud = await window.claude?.use?.("tts") || null; } catch { } })();
+const noVoice = () => toast("Không phát được tiếng ở đây. Hãy dùng app Android hoặc mở trang bằng Chrome.");
+function hush() { sayN++; if (app) app.stop(); else { synth?.cancel(); try { cloud?.stop(); } catch { } } }
+async function sayCloud(text) {
+  if (!cloud) return noVoice();
+  const n = sayN;
+  try { await cloud.speak(text, { language: "en", rate: Math.max(.7, S.meta.rate) }); }
+  catch (e) { if (n === sayN && /not_granted|unavailable|rate_limited/.test(e?.code)) noVoice(); }
+}
+function say(text) {
+  if (app) return app.speak(text, S.meta.rate);
+  hush();
+  const n = sayN;
+  if (useCloud) return void sayCloud(text);
+  const u = utter = new SpeechSynthesisUtterance(text), vs = voices(); // giữ tham chiếu để Chrome không hủy giữa chừng
   const v = vs.find(v => v.name === S.meta.voice) || vs.find(v => v.lang === "en-US" && /google|samantha|natural|aria|jenny/i.test(v.name)) || vs.find(v => /en.US/i.test(v.lang)) || vs[0];
   if (v) u.voice = v;
-  u.lang = v?.lang || "en-US"; u.rate = slow ? .55 : S.meta.rate;
-  synth.speak(u);
+  u.lang = v?.lang || "en-US"; u.rate = S.meta.rate;
+  let started = false;
+  const fail = () => { if (started || n !== sayN) return; started = true; synth.cancel(); if (cloud) useCloud = true; sayCloud(text); };
+  u.onstart = u.onend = () => started = true;
+  u.onerror = e => { if (e.error !== "not-allowed" && e.error !== "canceled" && e.error !== "interrupted") fail(); else started = true; };
+  // Chrome bỏ qua câu đọc nếu gọi ngay sau cancel()
+  setTimeout(() => { if (n !== sayN) return; synth.resume(); synth.speak(u); setTimeout(fail, 2500); }, 60);
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) say(b.dataset.say); });
 
@@ -145,12 +163,9 @@ const pages = {
         <h1>${p.over ? `Ngày ${p.day + 1}` : `Ngày ${p.day + 1} trên ${S.meta.days}`}</h1>
         <p class="load">${p.need ? `Còn ${fmt(p.need)} từ mới hôm nay` : p.done >= S.meta.target ? "Đã học hết danh sách" : "Xong từ mới hôm nay"}</p>
         ${bar(Math.min(100, pct(p.n, p.quota)))}
-        <p class="sub">Đã học ${fmt(p.n)} trên ${fmt(p.quota)} từ, ôn ${fmt(l.r)} lượt, nói ${fmt(l.s)} câu</p>
+        <p class="sub">Đã học ${fmt(p.n)} trên ${fmt(p.quota)} từ, ôn ${fmt(l.r)} lượt</p>
         ${fresh(p.list).length ? `<button class="go" data-act="learn">Học 20 từ tiếp theo</button>` : ""}
-        <div class="row">
-          <button data-act="review" ${d ? "" : "disabled"}>Ôn ${fmt(d)} từ</button>
-          <a class="btn" href="#luyen-noi">Luyện nói</a>
-        </div>
+        <button class="rev" data-act="review" ${d ? "" : "disabled"}>Ôn ${fmt(d)} từ</button>
       </section>
       <section class="side">
         <h2>Đã học ${fmt(p.done)} trên ${fmt(S.meta.target)} từ</h2>
@@ -167,7 +182,6 @@ const pages = {
       <div id="found"></div>`;
     list();
   },
-  "luyen-noi"() { speakPage(); },
   "tien-do"() {
     const p = plan(), all = countLearned(W), firm = W.filter(o => S.w[o.w]?.[0] >= 4).length, m = S.meta;
     let streak = 0; for (let d = new Date(), i = 0; ; d.setDate(d.getDate() - 1), i++) { const l = S.log[dstr(d)]; if (l && l.n + l.r + l.s) streak++; else if (i) break; }
@@ -181,8 +195,9 @@ const pages = {
           <form id="set">
             <label>Mục tiêu<select id="target">${[1000, 3000, 5000, 10000].map(n => `<option value="${n}" ${n === m.target ? "selected" : ""}>${fmt(n)} từ</option>`).join("")}</select></label>
             <label>Số ngày<input id="days" type="number" min="7" max="365" value="${m.days}"></label>
-            <label>Giọng đọc<select id="voice"><option value="">Tự chọn</option>${voices().map(v => `<option ${v.name === m.voice ? "selected" : ""} value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select></label>
+            ${app || !voices().length ? "" : `<label>Giọng đọc<select id="voice"><option value="">Tự chọn</option>${voices().map(v => `<option ${v.name === m.voice ? "selected" : ""} value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select></label>`}
             <label>Tốc độ đọc<select id="rate">${[[.7, "Chậm"], [.9, "Vừa"], [1, "Bình thường"], [1.15, "Nhanh"]].map(([v, t]) => `<option value="${v}" ${v === m.rate ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+            <button type="button" data-act="test">Nghe thử</button>
             <label class="check"><input id="auto" type="checkbox" ${m.auto ? "checked" : ""}>Tự đọc từ khi mở thẻ</label>
             <label class="check"><input id="typing" type="checkbox" ${m.typing ? "checked" : ""}>Kiểm tra bằng cách gõ từ</label>
           </form>
@@ -193,7 +208,7 @@ const pages = {
           <div class="acts"><button data-act="import">Khôi phục</button></div>
         </section>
       </div>
-      <p class="src">Nghĩa và phiên âm: <a href="https://en.wiktionary.org/">Wiktionary</a> qua bộ dữ liệu <a href="https://www.npmjs.com/package/@langle/en-vi">Langle</a> (CC BY-SA 4.0), một phần nghĩa do AI soạn. Câu song ngữ: <a href="https://tatoeba.org/">Tatoeba</a> (CC BY 2.0). Chủ đề và câu tiếng Anh: WordNet 3.1. Tần suất văn nói: SUBTLEX-US. Thấy nghĩa lạ, hãy tra thêm từ điển.</p>`;
+      <p class="src">Nghĩa và phiên âm: <a href="https://en.wiktionary.org/">Wiktionary</a> qua bộ dữ liệu <a href="https://www.npmjs.com/package/@langle/en-vi">Langle</a> (CC BY-SA 4.0), một phần nghĩa do AI soạn. Chủ đề: WordNet 3.1. Tần suất văn nói: SUBTLEX-US. Thấy nghĩa lạ, hãy tra thêm từ điển.</p>`;
   },
 };
 function render() {
@@ -201,7 +216,7 @@ function render() {
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   pages[view]();
 }
-addEventListener("hashchange", () => { stopListen(); topic = null; query = ""; render(); scrollTo(0, 0); });
+addEventListener("hashchange", () => { topic = null; query = ""; render(); scrollTo(0, 0); });
 
 const status = o => { const s = S.w[o.w]; return !s ? '<span class="mark">Chưa học</span>' : s[0] < 1 ? '<span class="mark">Đang học</span>' : s[0] >= 4 ? '<span class="mark done">Nhớ chắc</span>' : '<span class="mark done">Đã học</span>'; };
 const rows = a => `<ul class="sheet words">${a.map(o => `<li>${sayBtn(o.w)}<div><b>${esc(o.w)}</b><small><span class="ipa">${esc(o.ipa)}</span> ${POS[o.pos] || ""}</small></div><span>${esc(o.vi)}</span>${status(o)}</li>`).join("")}</ul>`;
@@ -233,7 +248,6 @@ main.addEventListener("input", e => {
 main.addEventListener("change", e => {
   const id = e.target.id, m = S.meta;
   if (id === "filter") { filter = e.target.value; shown = 60; return topicPage(); }
-  if (id === "hide") { hideEn = e.target.checked; return speakPage(); }
   if (!["target", "days", "voice", "rate", "auto", "typing"].includes(id)) return;
   if (id === "days") { m.days = Math.min(365, Math.max(7, Math.round(+e.target.value) || 30)); e.target.value = m.days; }
   else m[id] = e.target.type === "checkbox" ? e.target.checked : id === "voice" ? e.target.value : +e.target.value;
@@ -247,10 +261,10 @@ main.addEventListener("click", async e => {
   const act = {
     learn: () => startLearn(plan().list), review: () => startReview(W),
     "learn-topic": () => startLearn(byTopic[topic]), "review-topic": () => startReview(byTopic[topic]),
-    topics: () => { topic = null; render(); }, more: () => { shown += 60; topicPage(); },
+    test: () => say("Hello, nice to meet you."), topics: () => { topic = null; render(); }, more: () => { shown += 60; topicPage(); },
     async export() {
       const code = JSON.stringify(S);
-      try { await navigator.clipboard.writeText(code); toast("Đã sao chép mã tiến độ"); }
+      try { if (app) app.copy(code); else await navigator.clipboard.writeText(code); toast("Đã sao chép mã tiến độ"); }
       catch { $("#code").value = code; $("#code").select(); toast("Mã nằm trong ô bên dưới, hãy sao chép thủ công"); }
     },
     import() {
@@ -281,13 +295,12 @@ function startReview(pool) {
   open({ q: a.map(o => ({ o, k: "flip" })), total: a.length, done: 0, learned: 0, known: 0, wrong: new Set(), again: () => startReview(pool), pool, review: true });
 }
 function open(s) { if (!session) opener = document.activeElement; session = s; study.hidden = false; document.body.style.overflow = "hidden"; step(); }
-function close() { session = null; synth?.cancel(); study.hidden = true; study.innerHTML = ""; document.body.style.overflow = ""; render(); (opener?.isConnected ? opener : main).focus(); }
+function close() { session = null; hush(); study.hidden = true; study.innerHTML = ""; document.body.style.overflow = ""; render(); (opener?.isConnected ? opener : main).focus(); }
 function next(ok) {
   const it = session.q.shift();
   if (ok) session.done++; else { session.wrong.add(it.o.w); session.q.splice(Math.min(3, session.q.length), 0, it); }
   step();
 }
-const example = o => o.ex ? `<div class="ex"><div><p lang="en">${esc(o.ex)}</p>${o.exvi ? `<p>${esc(o.exvi)}</p>` : ""}</div>${sayBtn(o.ex)}</div>` : "";
 const head = (o, t) => `<div class="kind"><span>${t}</span><span>${TNAME[o.t]}</span></div>`;
 const wordHtml = o => `<div class="word" lang="en">${esc(o.w)}</div><div class="line">${sayBtn(o.w)}<span class="ipa">${esc(o.ipa)}</span><span>${POS[o.pos] || ""}</span></div>`;
 function distract(o, f) {
@@ -305,10 +318,10 @@ function step() {
   let card, ctrl, kind = it.k;
   if (kind === "type" && !S.meta.typing) kind = "pickEn";
   if (kind === "new") {
-    card = head(o, "Từ mới") + wordHtml(o) + `<p class="mean">${esc(o.vi)}</p>` + example(o);
+    card = head(o, "Từ mới") + wordHtml(o) + `<p class="mean">${esc(o.vi)}</p>`;
     ctrl = `<div class="ctrl"><button data-k="known">Biết rồi <kbd>1</kbd></button><button class="go" data-k="study">Học từ này <kbd>Enter</kbd></button></div>`;
   } else if (kind === "flip") {
-    card = head(o, "Ôn lại") + wordHtml(o) + `<div class="ans" hidden><p class="mean">${esc(o.vi)}</p>${example(o)}</div>`;
+    card = head(o, "Ôn lại") + wordHtml(o) + `<div class="ans" hidden><p class="mean">${esc(o.vi)}</p></div>`;
     ctrl = `<div class="ctrl one"><button class="go" data-k="reveal">Xem nghĩa <kbd>Enter</kbd></button></div>`;
   } else if (kind === "type") {
     const mask = o.w.split(" ").map(p => p[0] + p.slice(1).replace(/[a-z]/gi, " _")).join("   ");
@@ -345,15 +358,14 @@ function finish() {
     <div class="desk"><section class="sheet card"><div class="word mid">${s.review ? `Đã ôn ${fmt(s.total)} từ` : `Thêm ${fmt(s.learned + s.known)} từ`}</div>
     <p>${s.review ? (due(s.pool).length ? `Còn ${fmt(due(s.pool).length)} từ cần ôn.` : "Hết từ cần ôn hôm nay.") : `Trong đó ${fmt(s.known)} từ bạn đã biết. ${p.need ? `Còn ${fmt(p.need)} từ nữa là đủ hôm nay.` : "Bạn đã đủ số từ của hôm nay."}`}</p>
     ${wrong.length ? `<h2>Từ hay sai</h2><div>${wrong.map(o => `<div class="line">${sayBtn(o.w)}<span><b>${esc(o.w)}</b> ${esc(o.vi)}</span></div>`).join("")}</div>` : ""}</section>
-    <div class="ctrl ${more ? "" : "one"}"><button data-k="speak">Luyện nói</button>${more ? `<button class="go" data-k="again">${s.review ? "Ôn tiếp" : "Học tiếp"} <kbd>Enter</kbd></button>` : ""}</div></div>`;
-  ($(".go", study) || $("[data-k=speak]", study)).focus();
+    <div class="ctrl one">${more ? `<button class="go" data-k="again">${s.review ? "Ôn tiếp" : "Học tiếp"} <kbd>Enter</kbd></button>` : ""}</div></div>`;
+  ($(".go", study) || $("[data-k=exit]", study)).focus();
 }
 function act(k) {
   const s = session; if (!s) return;
   const it = s.q[0], o = it?.o;
   if (k === "exit") return close();
   if (k === "again") return s.again();
-  if (k === "speak") { location.hash = "luyen-noi"; return close(); }
   if (k === "next" && s.lock) return next(false);
   if (s.lock) return;
   if (k === "study") return next(true);
@@ -402,70 +414,14 @@ addEventListener("keydown", e => {
   }
 });
 
-// ---------- Luyện nói ----------
-const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-let sents = null, si = 0, hideEn = false, rec = null, noMic = !Rec, heard = null, peek = false;
-function buildSents() {
-  const seen = new Set(), a = [];
-  const add = o => { if (o.exvi && !seen.has(o.ex)) { seen.add(o.ex); a.push(o); } };
-  const mine = W.filter(o => S.w[o.w]).sort((a, b) => S.w[b.w][2] - S.w[a.w][2]);
-  shuffle(mine.slice(0, 200)).forEach(add); mine.forEach(add);
-  W.forEach(add); return a;
-}
-const toks = s => s.toLowerCase().replace(/’/g, "'").match(/[a-z0-9]+(?:'[a-z]+)*/g) || [];
-function grade(ex, said) { // dãy con chung dài nhất: đúng từ, đúng thứ tự
-  const a = toks(ex), b = toks(said), L = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
-  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-  const hit = []; for (let i = 0, j = 0; i < a.length;) { if (j < b.length && a[i] === b[j]) hit[i++] = true, j++; else if (j < b.length && L[i][j + 1] > L[i + 1][j]) j++; else hit[i++] = false; }
-  return { hit, score: a.length ? Math.round(hit.filter(Boolean).length / a.length * 100) : 0 };
-}
-function speakPage() {
-  sents ||= buildSents();
-  const o = sents[si % sents.length], show = !hideEn || heard !== null || peek;
-  let en = esc(o.ex), note = "";
-  if (typeof heard === "string") {
-    const g = grade(o.ex, heard); let k = 0;
-    en = `<span class="said">${o.ex.split(/(\s+)/).map(p => { const n = toks(p).length; if (!n) return esc(p); const ok = g.hit.slice(k, k + n).every(Boolean); k += n; return `<span class="${ok ? "hit" : "miss"}">${esc(p)}</span>`; }).join("")}</span>`;
-    note = `<p><b>Khớp ${g.score}%.</b> Máy nghe được: <span lang="en">${esc(heard)}</span></p>`;
-  }
-  main.innerHTML = `<div class="speak"><h1>Luyện nói theo câu</h1>
-    <p class="lead">Nghe mẫu, nói lại cho giống, rồi thử tự nói khi chỉ nhìn tiếng Việt. Câu lấy từ những từ bạn vừa học.</p>
-    <label class="check" style="margin:14px 0"><input id="hide" type="checkbox" ${hideEn ? "checked" : ""}>Giấu câu tiếng Anh, tự dịch và nói</label>
-    <section class="sheet card"><div class="kind"><span>Từ trong câu: ${esc(o.w)}</span><span class="num">Hôm nay ${fmt(today().s)} câu</span></div>
-      <div class="word mid" lang="en">${show ? en : esc(o.exvi)}</div>${show ? `<p>${esc(o.exvi)}</p>` : ""}${note}</section>
-    <div class="acts" style="margin-top:28px">
-      ${noMic ? `<button class="go" data-sp="self">Tôi đã nói xong câu này</button>` : `<button class="go" data-sp="mic">${rec ? "Dừng nghe" : heard ? "Nói lại" : "Bấm rồi nói"}</button>`}
-      ${show ? `<button data-sp="play">Nghe mẫu</button><button data-sp="slow">Nghe chậm</button>` : `<button data-sp="peek">Xem đáp án</button>`}
-      <button data-sp="next">Câu tiếp</button></div>
-    ${noMic ? `<p class="note">Ở đây không dùng được micro để chấm điểm. Mở trang bằng Chrome hoặc Safari trên máy tính để được chấm phát âm.</p>` : `<p class="note">Lần đầu, trình duyệt sẽ hỏi quyền dùng micro. Điểm cho biết máy nghe ra bao nhiêu từ, không phải điểm phát âm chuẩn.</p>`}</div>`;
-}
-function stopListen() { const r = rec; rec = null; r?.abort(); }
-main.addEventListener("click", e => {
-  const b = e.target.closest("[data-sp]"); if (!b) return;
-  const o = sents[si % sents.length], k = b.dataset.sp;
-  if (k === "play") return say(o.ex);
-  if (k === "slow") return say(o.ex, true);
-  if (k === "peek") { peek = true; return speakPage(); }
-  const go = () => { stopListen(); si++; heard = null; peek = false; speakPage(); if (S.meta.auto && !hideEn) say(sents[si % sents.length].ex); $("[data-sp]", main).focus(); };
-  if (k === "next") return go();
-  if (k === "self") { today().s++; save("meta"); S.meta.upd ||= now(); return go(); }
-  if (k === "mic") {
-    if (rec) { stopListen(); return speakPage(); }
-    synth?.cancel();
-    const r = rec = new Rec(); r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 3;
-    r.onresult = ev => {
-      if (rec !== r) return;
-      heard = [...ev.results[0]].map(a => a.transcript).sort((a, b) => grade(o.ex, b).score - grade(o.ex, a).score)[0];
-      today().s++; S.meta.upd ||= now(); save("meta");
-    };
-    r.onerror = ev => { if (rec !== r) return; if (/not-allowed|service|audio-capture/.test(ev.error)) { noMic = true; toast("Không dùng được micro. Bạn vẫn có thể nói theo mẫu."); } else if (ev.error === "no-speech") toast("Chưa nghe thấy gì. Bấm và nói lại."); else if (ev.error !== "aborted") toast("Chưa nhận được giọng nói. Thử lại nhé."); };
-    r.onend = () => { if (rec === r) { rec = null; if (view === "luyen-noi") speakPage(); } };
-    try { r.start(); } catch { rec = null; noMic = true; }
-    speakPage();
-  }
-});
-addEventListener("hashchange", () => { sents = null; si = 0; heard = null; peek = false; if (view === "luyen-noi") speakPage(); });
 if (synth) synth.onvoiceschanged = () => { if (view === "tien-do" && !main.contains(document.activeElement)) render(); };
 
+// Nút Back của Android: đóng phiên học, rồi về trang chính; trả về false thì app tự thoát
+window.goBack = () => {
+  if (session) { close(); return true; }
+  if (topic) { topic = null; render(); return true; }
+  if (view !== "hom-nay") { location.hash = "hom-nay"; return true; }
+  return false;
+};
 render();
 }
