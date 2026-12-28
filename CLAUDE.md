@@ -2,7 +2,7 @@
 
 ## Quy chuẩn thiết kế
 
-Áp dụng cho mọi giao diện trong dự án: trang web (`style.css`, `app.js`) và app Android (`android/`).
+Áp dụng cho mọi giao diện trong dự án: trang web (`style.css`, `app.js`, `mascot.js`) và app Android (`android/`).
 
 ### I. Bo góc và hình dạng
 

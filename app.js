@@ -19,7 +19,7 @@ const STAGES = [["1.000 từ đầu", 0, 1000], ["Đến 3.000", 1000, 3000], ["
 
 // ---------- Trạng thái ----------
 const KEY = "vantu30", GAP = [0, 1, 2, 4, 8, 16, 30, 60], KNOWN = 6;
-const blank = () => ({ w: {}, log: {}, meta: { target: 10000, days: 30, start: "", rate: 0.9, voice: "", auto: true, typing: true, upd: 0 } });
+const blank = () => ({ w: {}, log: {}, meta: { target: 10000, days: 30, start: "", rate: 0.9, voice: "", auto: true, typing: true, theme: "auto", upd: 0 } });
 let S = blank();
 const now = () => Math.floor(Date.now() / 1000);
 const dstr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -41,7 +41,7 @@ function merge(o) { // gộp tiến độ từ nơi khác: từ nào sửa sau t
       days: m.days >= 7 && m.days <= 365 ? Math.round(m.days) : b.days,
       start: /^\d{4}-\d\d-\d\d$/.test(m.start) ? m.start : "",
       rate: m.rate >= .5 && m.rate <= 1.2 ? m.rate : b.rate,
-      voice: String(m.voice || ""), auto: m.auto !== false, typing: m.typing !== false, upd: +m.upd,
+      voice: String(m.voice || ""), auto: m.auto !== false, typing: m.typing !== false, theme: ["light", "dark"].includes(m.theme) ? m.theme : "auto", upd: +m.upd,
     };
   }
 }
@@ -168,7 +168,7 @@ async function sayCloud(text) {
   catch (e) { if (n === sayN && /not_granted|unavailable|rate_limited/.test(e?.code)) noVoice(); }
 }
 function say(text) {
-  hush(); wave(text);
+  hush(); wave(text); chat();
   const n = sayN;
   if (useCloud) return void sayCloud(text);
   const u = utter = new SpeechSynthesisUtterance(text), vs = voices(); // giữ tham chiếu để Chrome không hủy giữa chừng
@@ -185,6 +185,23 @@ function say(text) {
 document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) say(b.dataset.say); });
 const wave = text => document.querySelectorAll(".say").forEach(b => { if (b.dataset.say === text) { b.classList.remove("on"); void b.offsetWidth; b.classList.add("on"); } });
 
+// ---------- Nghé ----------
+const guide = (mood, text) => `<div class="guide"><button class="pet" aria-label="Nghé">${nghe(mood)}</button><p>${text}</p></div>`;
+function mood(m, root = study) { const n = $(".nghe", root); if (n) n.setAttribute("class", "nghe " + m); }
+function bubble(m, html, cls = "") { mood(m); const p = $(".guide p", study); if (!p) return; p.className = cls; p.innerHTML = html; move(p, POP, 320); }
+let chatT;
+function chat() { const n = document.querySelector("#study:not([hidden]) .nghe") || $(".nghe", main); if (!n || !/idle|think/.test(n.getAttribute("class"))) return; clearTimeout(chatT); n.classList.add("talk"); chatT = setTimeout(() => n.classList.remove("talk"), 800); }
+document.addEventListener("click", e => { const b = e.target.closest(".pet"); if (!b) return; const n = $(".nghe", b), old = n.getAttribute("class"); if (/happy/.test(old)) return; n.setAttribute("class", "nghe happy"); setTimeout(() => n.isConnected && n.classList.contains("happy") && n.setAttribute("class", old.replace(" talk", "")), 1100); });
+function streak() { let n = 0; for (let d = new Date(), i = 0; ; d.setDate(d.getDate() - 1), i++) { const l = S.log[dstr(d)]; if (l && l.n + l.r + l.s) n++; else if (i) return n; } }
+function greet(p, d) {
+  const k = streak();
+  if (!p.done && !p.n) return ["idle", "Chào bạn, mình là Nghé. Bắt đầu với 20 từ nhé?"];
+  if (!p.need) return ["happy", d ? `Đủ từ mới rồi! Còn ${fmt(d)} từ cần ôn nữa thôi.` : "Đủ chỉ tiêu hôm nay rồi, nghỉ chút đi!"];
+  if (d) return ["think", `Có ${fmt(d)} từ cần ôn, ôn trước cho đỡ quên nhé.`];
+  if (p.n) return ["idle", `Hôm nay đã thêm ${fmt(p.n)} từ, học tiếp nào!`];
+  return ["idle", k > 1 ? `${fmt(k)} ngày liên tiếp rồi, giữ nhịp nhé!` : "Hôm nay học tiếp nhé!"];
+}
+
 // ---------- Trang ----------
 let view = "hom-nay", topic = null, query = "", shown = 60, filter = "all";
 const main = $("#main");
@@ -198,13 +215,13 @@ const pages = {
     });
     main.innerHTML = `
     <div class="today">
-      <section class="panel task" aria-label="Nhiệm vụ hôm nay">
+      <div>${guide(...greet(p, d))}<section class="panel task" aria-label="Nhiệm vụ hôm nay">
         <h1>${p.over ? `Ngày ${p.day + 1}` : `Ngày ${p.day + 1} trên ${S.meta.days}`}</h1>
         <div class="count"><div class="big">${count(p.need || p.n)}</div><p>${p.need ? "từ mới còn lại hôm nay" : p.done >= S.meta.target ? "từ mới hôm nay, đã hết danh sách" : "từ mới hôm nay, đủ chỉ tiêu rồi"}</p></div>
         <div class="meter">${bar(Math.min(100, pct(p.n, p.quota)))}<p class="note">Đã học ${fmt(p.n)} trên ${fmt(p.quota)} từ, ôn ${fmt(l.r)} lượt</p></div>
         <div class="acts">${fresh(p.list).length ? `<button class="go" data-act="learn">Học ${Math.min(20, fresh(p.list).length)} từ tiếp theo</button>` : ""}
         <button data-act="review" ${d ? "" : "disabled"}>Ôn ${fmt(d)} từ</button></div>
-      </section>
+      </section></div>
       <div class="side">
         <section><h2>Lịch học</h2><div class="days">${cells.join("")}</div><p class="note">Ô đầy là ngày học đủ ${fmt(base)} từ mới. Ô có viền là hôm nay.</p></section>
         <section><h2>Đã học ${fmt(p.done)} trên ${fmt(S.meta.target)} từ</h2>
@@ -223,15 +240,15 @@ const pages = {
   },
   "tien-do"() {
     const p = plan(), all = countLearned(W), firm = W.filter(o => S.w[o.w]?.[0] >= 4).length, m = S.meta;
-    let streak = 0; for (let d = new Date(), i = 0; ; d.setDate(d.getDate() - 1), i++) { const l = S.log[dstr(d)]; if (l && l.n + l.r + l.s) streak++; else if (i) break; }
     const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return [d, S.log[dstr(d)] || { n: 0, r: 0 }]; });
     const top = Math.max(1, ...days.map(([, l]) => l.n));
     main.innerHTML = `<h1>Tiến độ</h1>
-      <div class="figs">${[[all, "từ đã học"], [firm, "từ nhớ chắc"], [due().length, "từ cần ôn hôm nay"], [streak, "ngày học liên tiếp"]].map(([n, t]) => `<div><b>${count(n)}</b><span>${t}</span></div>`).join("")}</div>
+      <div class="figs">${[[all, "từ đã học"], [firm, "từ nhớ chắc"], [due().length, "từ cần ôn hôm nay"], [streak(), "ngày học liên tiếp"]].map(([n, t]) => `<div><b>${count(n)}</b><span>${t}</span></div>`).join("")}</div>
       <div class="cols">
         <section><div class="set"><h2>Từ mới 14 ngày gần đây</h2><div class="hist">${days.map(([d, l]) => `<div><span class="num">${d.getDate()}/${d.getMonth() + 1}</span>${bar(pct(l.n, top))}<span class="num">${fmt(l.n)}</span></div>`).join("")}</div></div></section>
-        <section><div class="set"><h2>Kế hoạch và giọng đọc</h2>
+        <section><div class="set"><h2>Cài đặt</h2>
           <form id="set">
+            <label>Giao diện<select id="theme">${[["auto", "Theo máy"], ["light", "Sáng"], ["dark", "Tối"]].map(([v, t]) => `<option value="${v}" ${v === m.theme ? "selected" : ""}>${t}</option>`).join("")}</select></label>
             <label>Mục tiêu<select id="target">${[1000, 3000, 5000, 10000].map(n => `<option value="${n}" ${n === m.target ? "selected" : ""}>${fmt(n)} từ</option>`).join("")}</select></label>
             <label>Số ngày<input id="days" type="number" min="7" max="365" value="${m.days}"></label>
             ${!voices().length ? "" : `<label>Giọng đọc<select id="voice"><option value="">Tự chọn</option>${voices().map(v => `<option ${v.name === m.voice ? "selected" : ""} value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select></label>`}
@@ -253,7 +270,16 @@ const pages = {
 const ORDER = Object.keys(pages);
 function slidePip() { const a = $("nav a[aria-current]"), p = $(".pip"); if (a) { p.style.width = a.offsetWidth + "px"; p.style.transform = `translateX(${a.offsetLeft}px)`; } }
 addEventListener("resize", slidePip); document.fonts?.ready.then(slidePip);
+const hostTheme = document.documentElement.dataset.theme; // nơi nhúng trang có thể đã chọn sẵn
+let painted = "auto";
+function paint() {
+  const t = S.meta.theme, d = document.documentElement.dataset;
+  if (t === painted) return;
+  painted = t;
+  if (t !== "auto") d.theme = t; else if (hostTheme) d.theme = hostTheme; else delete d.theme;
+}
 function render() {
+  paint();
   const h = location.hash.slice(1) || "hom-nay"; view = pages[h] ? h : "hom-nay";
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   slidePip(); pages[view]();
@@ -269,7 +295,7 @@ function list() {
   if (q) {
     const plain = strip(q), acc = plain !== q;
     const hit = W.map(o => { const v = o.vi.toLowerCase(), t = acc ? v : strip(v), k = acc ? q : plain; return [o.w === q ? 0 : o.w.startsWith(q) ? 1 : (" " + t.replace(/[,;()]/g, " ") + " ").includes(" " + k + " ") ? 2 : o.w.includes(q) ? 3 : 9, o]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].i - b[1].i).slice(0, 60).map(x => x[1]);
-    box.innerHTML = hit.length ? rows(hit) : `<p class="top">Không có “${esc(query)}” trong danh sách. Thử dạng gốc của từ, ví dụ “go” thay cho “went”.</p>`;
+    box.innerHTML = hit.length ? rows(hit) : `<div class="none">${nghe("sad")}<p>Nghé không tìm thấy “${esc(query)}”. Thử dạng gốc của từ, ví dụ “go” thay cho “went”.</p></div>`;
     return;
   }
   box.innerHTML = GROUPS.map(([g, ts]) => `<section class="group"><h2>${g}</h2><div class="topics">${Object.entries(ts).filter(([k]) => byTopic[k]).map(([k, n]) => { const a = byTopic[k], c = countLearned(a); return `<button data-topic="${k}"><span>${n}</span><span class="num">${fmt(c)} / ${fmt(a.length)}</span>${bar(pct(c, a.length))}</button>`; }).join("")}</div></section>`).join("");
@@ -291,10 +317,10 @@ main.addEventListener("input", e => {
 main.addEventListener("change", e => {
   const id = e.target.id, m = S.meta;
   if (id === "filter") { filter = e.target.value; shown = 60; return topicPage(); }
-  if (!["target", "days", "voice", "rate", "auto", "typing"].includes(id)) return;
+  if (!["target", "days", "voice", "rate", "auto", "typing", "theme"].includes(id)) return;
   if (id === "days") { m.days = Math.min(365, Math.max(7, Math.round(+e.target.value) || 30)); e.target.value = m.days; }
-  else m[id] = e.target.type === "checkbox" ? e.target.checked : id === "voice" ? e.target.value : +e.target.value;
-  m.upd = now(); save("meta"); toast("Đã lưu");
+  else m[id] = e.target.type === "checkbox" ? e.target.checked : id === "voice" || id === "theme" ? e.target.value : +e.target.value;
+  m.upd = now(); save("meta"); if (id === "theme") paint(); toast("Đã lưu");
   if (id === "voice" || id === "rate") say("Nice to meet you.");
 });
 let armed = 0;
@@ -345,7 +371,7 @@ function next(ok) {
   if (ok) session.done++; else { session.wrong.add(it.o.w); session.q.splice(Math.min(3, session.q.length), 0, it); }
   step();
 }
-const head = (o, t) => `<div class="kind"><span>${t}</span><span>${TNAME[o.t]}</span></div><div class="body">`;
+const head = o => `<div class="kind">${TNAME[o.t]}</div><div class="body">`;
 const wordHtml = o => `<div class="word" lang="en">${esc(o.w)}</div><div class="line">${sayBtn(o.w)}<span class="ipa">${esc(o.ipa)}</span><span>${POS[o.pos] || ""}</span></div>`;
 function distract(o, f) {
   const near = W.slice(Math.max(0, o.i - 400), o.i + 400), a = [], seen = new Set([f(o)]), first = new Set(o.vi.split(/[,;]\s*/));
@@ -362,33 +388,35 @@ function step() {
   let card, ctrl, kind = it.k;
   if (kind === "type" && !S.meta.typing) kind = "pickEn";
   if (kind === "new") {
-    card = head(o, "Từ mới") + wordHtml(o) + `<p class="mean">${esc(o.vi)}</p>`;
+    card = head(o) + wordHtml(o) + `<p class="mean">${esc(o.vi)}</p>`;
     ctrl = `<div class="ctrl"><button data-k="known">Biết rồi <kbd>1</kbd></button><button class="go" data-k="study">Học từ này <kbd>Enter</kbd></button></div>`;
   } else if (kind === "flip") {
-    card = head(o, "Ôn lại") + wordHtml(o) + `<p class="mean ans" hidden>${esc(o.vi)}</p>`;
+    card = head(o) + wordHtml(o) + `<p class="mean ans" hidden>${esc(o.vi)}</p>`;
     ctrl = `<div class="ctrl one"><button class="go" data-k="reveal">Xem nghĩa <kbd>Enter</kbd></button></div>`;
   } else if (kind === "type") {
     const mask = o.w.split(" ").map(p => p[0] + p.slice(1).replace(/[a-z]/gi, " _")).join("   ");
-    card = head(o, "Gõ từ tiếng Anh") + `<div class="word mid">${esc(o.vi)}</div><p class="line">${POS[o.pos] || ""}, gợi ý: ${esc(mask)}</p><form id="tf"><input id="ti" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Từ tiếng Anh"></form><div class="ans" hidden></div>`;
+    card = head(o) + `<div class="word mid">${esc(o.vi)}</div><p class="line">${POS[o.pos] || ""}, gợi ý: ${esc(mask)}</p><form id="tf"><input id="ti" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Từ tiếng Anh"></form><div class="ans" hidden></div>`;
     ctrl = `<div class="ctrl"><button data-k="giveup">Không nhớ</button><button class="go" data-k="check">Kiểm tra <kbd>Enter</kbd></button></div>`;
   } else {
     const en = kind === "pickEn", op = distract(o, x => en ? x.w : x.vi); it.op = op;
-    card = head(o, en ? "Chọn từ tiếng Anh" : "Chọn nghĩa đúng") + (en ? `<div class="word mid">${esc(o.vi)}</div>` : wordHtml(o)) + `<div class="ans" hidden></div>`;
+    card = head(o) + (en ? `<div class="word mid">${esc(o.vi)}</div>` : wordHtml(o)) + `<div class="ans" hidden></div>`;
     ctrl = `<div class="opts">${op.map((x, i) => `<button data-o="${i}"><kbd>${i + 1}</kbd><span>${esc(en ? x.w : x.vi)}</span></button>`).join("")}</div>`;
   }
   s.state = kind; s.lock = false;
-  const old = $(".card", study), box = old?.getBoundingClientRect(), was = s.pct; s.pct = pct(s.done, s.total);
+  const ask = { new: ["idle", "Từ mới đây, nghe thử nhé"], flip: ["think", "Còn nhớ từ này không?"], type: ["think", "Gõ từ tiếng Anh nào"], pick: ["think", "Từ này nghĩa là gì?"], pickEn: ["think", "Từ này tiếng Anh là gì?"] }[kind];
+  const old = $(".card", study), box = old && { top: old.offsetTop, height: old.offsetHeight }, was = s.pct; s.pct = pct(s.done, s.total);
   study.innerHTML = `<div class="bartop"><button data-k="exit">${CROSS}Thoát</button>${bar(s.pct)}<span class="num">${s.done}/${s.total}</span></div>
-    <div class="desk"><section class="panel card">${card}</div></section><div id="ctrl">${ctrl}</div></div>`;
+    <div class="desk">${guide(...ask)}<section class="panel card">${card}</div></section><div id="ctrl">${ctrl}</div></div>`;
   move($(".bartop i", study), [{ width: was + "%" }, { width: s.pct + "%" }], 500);
   if (old && !calm.matches) { // thuộc thì thẻ bay đi, biết rồi thì bay sang phải, sai thì rơi lại xuống chồng bài
-    old.classList.add("ghost"); old.style.height = box.height + "px"; old.inert = true; old.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+    old.classList.add("ghost"); old.style.height = box.height + "px"; old.style.top = box.top + "px"; old.inert = true; old.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
     $(".desk", study).append(old);
     const to = { done: "translate(-110%,-24px) rotate(-8deg)", known: "translate(110%,-24px) rotate(8deg)", back: "translateY(64px) scale(.85)" }[leaving] || "none";
     move(old, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: to }], 380, { easing: "ease-in", fill: "forwards" }).onfinish = () => old.remove();
   }
   leaving = "";
   move($(".card", study), [{ opacity: 0, transform: "translateY(24px) scale(.94)" }, { opacity: 1, transform: "none" }], 420, { delay: old ? 90 : 0 });
+  move($(".guide p", study), POP, 320);
   cascade($(".body", study).children, RISE, 60, 360);
   cascade(study.querySelectorAll(".opts button"), RISE, 50, 320);
   study.scrollTop = 0;
@@ -397,13 +425,13 @@ function step() {
 }
 function settle(ok) { // chấm xong một câu gõ hoặc chọn từ
   const s = session, it = s.q[0], o = it.o;
-  s.lock = true; s.ok = ok; say(o.w);
+  s.lock = true; s.ok = ok;
   const a = $(".ans", study), typed = $("#ti");
   if (typed) typed.readOnly = true;
-  a.hidden = false;
-  a.innerHTML = `<p class="verdict ${ok ? "ok" : ""}">${ok ? TICK + "Đúng rồi" : CROSS + "Chưa đúng"}</p>` + (it.k === "type" && !ok ? `<p class="mean" lang="en">${esc(o.w)}</p>` : "");
-  move(a, POP, 350);
+  bubble(ok ? "happy" : "sad", ok ? TICK + ["Đúng rồi!", "Chuẩn luôn!", "Giỏi quá!"][s.done % 3] : CROSS + "Chưa đúng, lát nữa mình hỏi lại nhé", "verdict" + (ok ? " ok" : ""));
+  if (it.k === "type" && !ok) { a.hidden = false; a.innerHTML = `<p class="mean" lang="en">${esc(o.w)}</p>`; move(a, POP, 350); }
   if (!ok) move($(".card", study), SHAKE, 420, { easing: "linear" });
+  say(o.w);
   if (it.k === "pick") { if (!S.w[o.w]) setWord(o, 0); }
   else if (ok) { setWord(o, 1); s.learned++; s.got.push(o); }
   else setWord(o, 0);
@@ -416,17 +444,18 @@ function finish() {
   const more = s.review ? due(s.pool).length : fresh(s.pool).length;
   const was = s.pct, total = s.review ? s.total : s.learned + s.known;
   study.innerHTML = `<div class="bartop"><button data-k="exit">${BACK}Về trang chính</button>${bar(100)}<span></span></div>
-    <div class="desk"><section class="panel card"><div class="kind"><span>Xong một lượt</span></div><div class="body">
+    <div class="desk fit"><section class="panel card"><div class="kind">Xong một lượt</div><div class="body">${nghe("cheer", 128)}
     <div class="count"><div class="big">${count(total)}</div><p>${s.review ? "từ đã ôn" : "từ thêm vào vốn từ"}</p></div>
     <p>${s.review ? (more ? `Còn ${fmt(more)} từ cần ôn.` : "Hết từ cần ôn hôm nay.") : `Trong đó ${fmt(s.known)} từ bạn đã biết. ${p.need ? `Còn ${fmt(p.need)} từ nữa là đủ hôm nay.` : "Bạn đã đủ số từ của hôm nay."}`}</p>
     ${s.got.length ? `<div><h2>Từ vừa học</h2><div class="got">${s.got.map(o => `<button data-say="${esc(o.w)}" lang="en">${esc(o.w)}</button>`).join("")}</div></div>` : ""}
     ${wrong.length ? `<div><h2>Từ hay sai</h2><div class="miss">${wrong.map(o => `<div class="line">${sayBtn(o.w)}<span><b>${esc(o.w)}</b> ${esc(o.vi)}</span></div>`).join("")}</div></div>` : ""}</div></section>
-    <div class="ctrl one">${more ? `<button class="go" data-k="again">${s.review ? "Ôn tiếp" : "Học tiếp"} <kbd>Enter</kbd></button>` : ""}</div></div>`;
+    <div id="ctrl"><div class="ctrl one">${more ? `<button class="go" data-k="again">${s.review ? "Ôn tiếp" : "Học tiếp"} <kbd>Enter</kbd></button>` : ""}</div></div></div>`;
   move($(".bartop i", study), [{ width: was + "%" }, { width: "100%" }], 500);
   move($(".card", study), [{ opacity: 0, transform: "translateY(48px) scale(.94)" }, { opacity: 1, transform: "none" }], 500);
   cascade(study.querySelectorAll(".got button, .miss .line"), POP, 45, 350, 40);
   countUp(study); if (total) confetti();
-  ($(".go", study) || $("[data-k=exit]", study)).focus();
+  study.scrollTop = 0;
+  ($(".go", study) || $("[data-k=exit]", study)).focus({ preventScroll: true });
 }
 function act(k) {
   const s = session; if (!s) return;
@@ -447,6 +476,7 @@ function act(k) {
     const card = $(".card", study), ans = $(".ans", study); s.state = "grade";
     const turn = move(card, [{ transform: "none" }, { transform: "rotateY(90deg)" }], 160, { easing: "ease-in" }), show = () => ans.hidden = false;
     if (turn) turn.onfinish = () => { show(); move(card, [{ transform: "rotateY(-90deg)" }, { transform: "none" }], 280); }; else show();
+    bubble("idle", "Bạn có nhớ đúng không?");
     $("#ctrl").innerHTML = `<div class="ctrl"><button data-k="bad">Quên <kbd>1</kbd></button><button class="go" data-k="good">Nhớ <kbd>2</kbd></button></div>`;
     cascade(study.querySelectorAll(".ctrl button"), RISE, 50, 280);
     return $("[data-k=good]", study).focus();
@@ -476,7 +506,7 @@ study.addEventListener("submit", e => { e.preventDefault(); act("check"); });
 addEventListener("keydown", e => {
   if (!session || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "Escape") return close();
-  if (e.key === "Tab") { const f = [...study.querySelectorAll("button:not(:disabled),input")].filter(x => !x.closest(".ghost")), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0).focus(); } return; }
+  if (e.key === "Tab") { const f = [...study.querySelectorAll("button:not(:disabled):not(.pet),input")].filter(x => !x.closest(".ghost")), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0).focus(); } return; }
   if (e.target.tagName === "INPUT") return;
   const s = session.state;
   if (/^[1-4]$/.test(e.key) && !session.lock) {

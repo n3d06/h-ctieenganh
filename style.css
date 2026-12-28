@@ -87,10 +87,12 @@ main { max-width: 1088px; margin: 0 auto; padding: 32px 16px 48px }
 #study { position: fixed; inset: 0; z-index: 10; background: var(--bg); overflow: hidden auto; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; padding: 16px; perspective: 1200px }
 .bartop { display: grid; grid-template-columns: auto minmax(0, 1fr) 4em; gap: 16px; align-items: center; width: 100%; max-width: 608px; margin: 0 auto }
 .bartop button { background: none; padding: 8px 8px 8px 0 }
-.desk { position: relative; width: 100%; max-width: 608px; margin: 0 auto; display: grid; grid-template-rows: minmax(min-content, 1fr) auto; gap: 16px; max-height: 640px }
-.card { display: grid; grid-template-rows: auto 1fr; gap: 16px; min-height: 224px }
-.card.ghost { position: absolute; inset: 0 0 auto; pointer-events: none; z-index: 1 }
-.kind { display: flex; justify-content: space-between; gap: 16px; color: var(--soft); font-size: 14px }
+.desk { position: relative; width: 100%; max-width: 608px; margin: 0 auto; display: grid; grid-template-rows: auto minmax(min-content, 1fr) auto; max-height: 720px }
+.card { grid-row: 2; display: grid; grid-template-rows: auto 1fr; gap: 16px; min-height: 224px }
+.card.ghost { grid-row: auto; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 1 }
+.desk.fit { grid-template-rows: auto minmax(224px, 1fr) auto }
+.fit .card { overflow: auto }
+.kind { color: var(--soft); font-size: 14px }
 .body { display: grid; align-content: center; gap: 16px }
 .word { font-size: clamp(40px, 11vw, 56px); line-height: 1.15; font-weight: 700; overflow-wrap: anywhere }
 .word.mid { font-size: 28px; line-height: 1.3 }
@@ -105,7 +107,7 @@ main { max-width: 1088px; margin: 0 auto; padding: 32px 16px 48px }
 .ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
 .ctrl.one { grid-template-columns: 1fr }
 .ans:not(p) { display: grid; gap: 8px }
-#ctrl { display: grid; gap: 16px }
+#ctrl { grid-row: 3; display: grid; gap: 16px; margin-top: 16px }
 .opts { display: grid; gap: 8px }
 .opts button { border: 1px solid var(--edge); background: var(--paper); text-align: left; font-weight: 500; justify-content: space-between }
 .opts button span { flex: 1 }
@@ -155,3 +157,43 @@ label { display: grid; gap: 4px; font-weight: 500 }
   kbd { display: none }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important } }
+
+/* Nghé: tâm trạng là tên lớp idle, think, happy, sad, cheer */
+.nghe { stroke: none; overflow: visible }
+.nghe g { transition: transform .35s var(--ease) }
+.nghe .ink { stroke: #14264d; stroke-width: 3.5; fill: none }
+.nghe .all { transform-origin: 60px 118px; animation: breathe 2.6s ease-in-out infinite }
+.nghe .head { transform-origin: 60px 78px }
+.nghe .earL { transform-origin: 33px 43px; animation: flick 5s infinite }
+.nghe .earR { transform-origin: 87px 43px }
+.nghe .armL { transform-origin: 39px 90px } .nghe .armR { transform-origin: 81px 90px }
+.nghe .open { transform-origin: 60px 42px; animation: blink 4.2s infinite }
+.nghe .shut, .nghe .brow, .nghe .frown, .nghe .laugh, .nghe .tear { display: none }
+.nghe.think .head { transform: rotate(6deg) } .nghe.think .look { transform: translate(2px, -4px) } .nghe.think .armR { transform: rotate(-226deg) }
+.nghe:is(.happy, .cheer) :is(.shut, .laugh), .nghe.sad :is(.brow, .frown, .tear), .nghe.talk .laugh { display: inline }
+.nghe:is(.happy, .cheer) :is(.open, .smile), .nghe.sad .smile, .nghe.talk .smile { display: none }
+.nghe:is(.happy, .cheer) .armL { transform: rotate(105deg) } .nghe:is(.happy, .cheer) .armR { transform: rotate(-105deg) }
+.nghe.happy .all { animation: hop .6s var(--ease) }
+.nghe.cheer .all { animation: hop .8s var(--ease) infinite } .nghe.cheer .armL { animation: waveL .4s ease-in-out infinite alternate } .nghe.cheer .armR { animation: waveR .4s ease-in-out infinite alternate }
+.nghe.sad .head { transform: translateY(3px) rotate(-5deg) } .nghe.sad .look { transform: translateY(3px) } .nghe.sad .earL { transform: rotate(-28deg); animation: none } .nghe.sad .earR { transform: rotate(28deg) }
+.nghe.sad .tear { animation: drip 1.4s ease-in infinite }
+.nghe.talk .laugh { transform-origin: 60px 65px; animation: chat .2s ease-in-out infinite alternate }
+@keyframes breathe { 50% { transform: scale(1.02, .975) } }
+@keyframes blink { 0%, 94%, 100% { transform: none } 97% { transform: scaleY(.08) } }
+@keyframes flick { 0%, 88%, 96%, 100% { transform: none } 92% { transform: rotate(16deg) } }
+@keyframes hop { 0%, 100% { transform: none } 15% { transform: scale(1.08, .88) } 50% { transform: translateY(-14px) scale(.96, 1.05) } 85% { transform: scale(1.05, .94) } }
+@keyframes waveL { from { transform: rotate(92deg) } to { transform: rotate(122deg) } }
+@keyframes waveR { from { transform: rotate(-92deg) } to { transform: rotate(-122deg) } }
+@keyframes drip { from { transform: translateY(-2px); opacity: 1 } to { transform: translateY(16px); opacity: 0 } }
+@keyframes chat { from { transform: scaleY(.3) } to { transform: none } }
+
+/* Nghé đứng trên mép khung bên dưới, lời nói ở bên phải */
+.guide { display: flex; align-items: center; gap: 16px; padding-left: 8px }
+.guide button { align-self: flex-end; background: none; padding: 0; min-height: 0; flex: none }
+.guide p { position: relative; padding: 8px 12px; border: 1px solid var(--edge); border-radius: var(--r-m); background: var(--paper); font-weight: 500; margin-bottom: 16px }
+.guide p::before { content: ""; position: absolute; left: -7px; top: calc(50% - 6px); width: 12px; height: 12px; background: inherit; border: solid var(--edge); border-width: 0 0 1px 1px; transform: rotate(45deg) }
+.guide .verdict { font-weight: 600 }
+.guide .verdict svg { margin-left: -4px }
+.none { display: grid; justify-items: start; gap: 12px; margin-top: 24px }
+.desk .guide svg.nghe { width: 88px !important; height: 88px !important }
+@media (max-height: 700px) { .desk .guide svg.nghe { width: 64px !important; height: 64px !important } .guide p { margin-bottom: 8px } }

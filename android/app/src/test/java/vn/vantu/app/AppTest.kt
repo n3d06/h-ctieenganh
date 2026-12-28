@@ -117,7 +117,7 @@ class AppTest {
         ui.setContent { AppTheme { App(m) } }
         ui.onNodeWithText("334").assertExists(); ui.onNodeWithText("từ mới còn lại hôm nay").assertExists(); shot("today$suffix")
         ui.onNodeWithText("Học 20 từ tiếp theo").performClick()
-        ui.onNodeWithText("Từ mới").assertExists(); shot("new$suffix")
+        ui.onNodeWithText("Từ mới đây, nghe thử nhé").assertExists(); shot("new$suffix")
         assertEquals(listOf("you"), said)
         ui.onNodeWithContentDescription("Nghe: you").performClick()
         assertEquals(2, said.size)
@@ -125,9 +125,9 @@ class AppTest {
         val s = m.session!!
         val bad = s.options.indexOfFirst { it !== s.word }
         ui.onNodeWithText(s.options[bad].meaning).performClick()
-        ui.onNodeWithText("Tiếp tục").assertExists(); assertEquals(Buzz.WRONG, buzzes.last()); assertTrue(Buzz.TAP in buzzes); shot("wrong$suffix")
+        ui.onNodeWithText("Tiếp tục").assertExists(); ui.onNodeWithText("Chưa đúng, lát nữa mình hỏi lại nhé").assertExists(); assertEquals(Buzz.WRONG, buzzes.last()); assertTrue(Buzz.TAP in buzzes); shot("wrong$suffix")
         ui.runOnIdle { m.closeSession(); while (m.session == null) m.session = finishLessonUntilTyping(m) }
-        ui.onNodeWithText("Gõ từ tiếng Anh").assertExists()
+        ui.onNodeWithText("Gõ từ tiếng Anh nào").assertExists()
         ui.onNode(hasSetTextAction()).performTextInput(m.session!!.word.text); shot("type$suffix")
         ui.onNodeWithText("Kiểm tra").performClick()
         ui.waitForIdle()
@@ -136,6 +136,7 @@ class AppTest {
         ui.onNodeWithText("Chủ đề").performClick(); shot("topics$suffix")
         ui.onNode(hasSetTextAction()).performTextInput("nhà bếp")
         ui.onNodeWithText("kitchen").assertExists()
+        ui.onNode(hasSetTextAction()).performTextReplacement("qqqq"); ui.onNodeWithText("Nghé không tìm thấy", substring = true).assertExists(); shot("none$suffix")
         ui.runOnIdle { m.query = ""; m.topic = "anuong" }
         ui.onNodeWithText("Ăn uống").assertExists(); shot("topic$suffix")
         ui.onNodeWithText("Tiến độ").performClick(); shot("progress$suffix")
@@ -154,8 +155,11 @@ class AppTest {
         day = day.plusDays(1); repeat(8) { finishLesson(st) }
         day = day.plusDays(1); finishLesson(st)
         val m = AppModel(dict, st, { _, _ -> }, {}, {})
-        ui.setContent { AppTheme { App(m) } }
+        var dark: Boolean? = null
+        ui.setContent { AppTheme(m.store.settings.theme, { dark = it }) { App(m) } }
         ui.waitForIdle(); shot("days$suffix")
+        val icon = ui.activity.getDrawable(R.mipmap.icon)!!
+        System.getenv("SHOTS")?.let { d -> val b = Bitmap.createBitmap(216, 216, Bitmap.Config.ARGB_8888); icon.setBounds(0, 0, 216, 216); icon.draw(Canvas(b)); File(d, "icon.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
         ui.runOnIdle { m.review(dict.words) }
         val first = m.session!!.word
         ui.onNodeWithText(first.meaning).assertDoesNotExist()
@@ -184,6 +188,17 @@ class AppTest {
         ui.onNodeWithText("49 chủ đề").assertExists()
         ui.runOnIdle { ui.activity.onBackPressedDispatcher.onBackPressed() }
         ui.onNodeWithText("Lịch học").assertExists()
+        val system = dark
+        ui.onNodeWithText("Tiến độ").performClick()
+        ui.onNodeWithText("Theo máy").performScrollTo().performClick()
+        val other = if (system == true) "Sáng" else "Tối"
+        ui.onNodeWithText(other).performClick()
+        ui.waitForIdle()
+        assertEquals(system != true, dark); shot("theme$suffix")
+        val copy = Store(dict, File(file.path + "4")); copy.import(st.export())
+        assertEquals(if (system == true) "light" else "dark", copy.settings.theme)
+        ui.runOnIdle { m.tab = Tab.TODAY }
+        ui.waitForIdle(); shot("theme2$suffix")
     }
 
     @Test fun motionLight() = motion("")

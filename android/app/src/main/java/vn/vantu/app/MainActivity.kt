@@ -1,7 +1,9 @@
 package vn.vantu.app
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
@@ -29,8 +31,14 @@ class MainActivity : ComponentActivity() {
                 }
                 model = AppModel(dict, store, speaker::speak, speaker::stop, buzzer::play)
             }
-            AppTheme { App(model) }
+            AppTheme(model?.store?.settings?.theme ?: "auto", ::tintBars) { App(model) }
         }
+    }
+
+    /** Biểu tượng thanh trạng thái và thanh điều hướng đổi màu theo giao diện đang chọn. */
+    private fun tintBars(dark: Boolean) {
+        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+        enableEdgeToEdge(style, style)
     }
 
     override fun onStop() { model?.store?.save(); speaker.stop(); super.onStop() }

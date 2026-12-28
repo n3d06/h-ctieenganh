@@ -25,6 +25,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -87,9 +93,19 @@ private val Body = type(16, 24)
 private val Note = type(14, 20)
 private val ButtonStyle = type(16, 24, FontWeight.SemiBold)
 
+private val LocalDark = staticCompositionLocalOf { false }
+
+/** [theme]: auto (theo máy), light hoặc dark. */
 @Composable
-fun AppTheme(content: @Composable () -> Unit) = MaterialTheme(
-    if (isSystemInDarkTheme()) Dark else Light, Shapes(Small, Medium, Medium, Large, Large),
+fun AppTheme(theme: String = "auto", onDark: (Boolean) -> Unit = {}, content: @Composable () -> Unit) {
+    val dark = when (theme) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
+    LaunchedEffect(dark) { onDark(dark) }
+    CompositionLocalProvider(LocalDark provides dark) { Themed(dark, content) }
+}
+
+@Composable
+private fun Themed(dark: Boolean, content: @Composable () -> Unit) = MaterialTheme(
+    if (dark) Dark else Light, Shapes(Small, Medium, Medium, Large, Large),
     Typography(Huge, Huge, Huge, TitleStyle, TitleStyle, TitleStyle, HeadStyle, HeadStyle, HeadStyle, Body, Body, Note, ButtonStyle, Note, Note),
     content,
 )
@@ -212,7 +228,7 @@ private fun Speak(m: AppModel, w: Word, modifier: Modifier = Modifier) {
 /** Khung nổi duy nhất trên mỗi màn hình: việc cần làm ngay. */
 @Composable
 private fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Column(
-    modifier.fillMaxWidth().shadow(if (isSystemInDarkTheme()) 0.dp else 6.dp, Large, ambientColor = Color(0x401F2328), spotColor = Color(0x401F2328))
+    modifier.fillMaxWidth().shadow(if (LocalDark.current) 0.dp else 6.dp, Large, ambientColor = Color(0x401F2328), spotColor = Color(0x401F2328))
         .background(MaterialTheme.colorScheme.surface, Large).padding(24.dp),
     content = content,
 )
@@ -222,7 +238,44 @@ private fun Page(content: @Composable ColumnScope.() -> Unit) = Box(Modifier.fil
     Column(Modifier.widthIn(max = 640.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(32.dp), content = content)
 }
 
+/** Nghé đứng trên mép khung bên dưới, lời nói ở bên phải. Chạm vào thì Nghé nhảy. */
+@Composable
+private fun Guide(m: AppModel, mood: Mood, text: String, modifier: Modifier = Modifier, size: Dp = 96.dp, verdict: Boolean? = null) {
+    var petted by remember { mutableIntStateOf(0) }
+    var glad by remember { mutableStateOf(false) }
+    LaunchedEffect(petted) { if (petted > 0) { glad = true; delay(1100); glad = false } }
+    Row(modifier.fillMaxWidth().padding(start = 8.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+        Mascot(if (glad) Mood.HAPPY else mood, Modifier.align(Alignment.Bottom).clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Nghé") { m.buzz(Buzz.TAP); petted++ }, size, m.spoken.second)
+        key(text) {
+            val edge = MaterialTheme.colorScheme.outlineVariant
+            val fill = MaterialTheme.colorScheme.surface
+            val color = when (verdict) { true -> MaterialTheme.colorScheme.tertiary; false -> MaterialTheme.colorScheme.error; null -> MaterialTheme.colorScheme.onSurface }
+            Row(
+                Modifier.padding(bottom = 8.dp).rise(0, pop = true).drawBehind {
+                    val r = CornerRadius(8.dp.toPx()); val line = 1.dp.toPx(); val c = this.size.height / 2; val w = 8.dp.toPx()
+                    drawRoundRect(fill, cornerRadius = r); drawRoundRect(edge, cornerRadius = r, style = Stroke(line))
+                    drawPath(Path().apply { moveTo(line, c - w); lineTo(-w, c); lineTo(line, c + w); close() }, fill)
+                    drawLine(edge, Offset(0f, c - w), Offset(-w, c), line); drawLine(edge, Offset(-w, c), Offset(0f, c + w), line)
+                }.padding(12.dp, 8.dp),
+                Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+            ) {
+                if (verdict != null) DrawnMark(verdict, color)
+                Text(text, color = color, fontWeight = if (verdict != null) FontWeight.SemiBold else FontWeight.Medium)
+            }
+        }
+    }
+}
+
 // ---------- Hôm nay ----------
+private fun greeting(plan: Plan, due: Int, streak: Int): Pair<Mood, String> = when {
+    plan.done == 0 && plan.today == 0 -> Mood.IDLE to "Chào bạn, mình là Nghé. Bắt đầu với 20 từ nhé?"
+    plan.need == 0 -> Mood.HAPPY to if (due > 0) "Đủ từ mới rồi! Còn ${fmt(due)} từ cần ôn nữa thôi." else "Đủ chỉ tiêu hôm nay rồi, nghỉ chút đi!"
+    due > 0 -> Mood.THINK to "Có ${fmt(due)} từ cần ôn, ôn trước cho đỡ quên nhé."
+    plan.today > 0 -> Mood.IDLE to "Hôm nay đã thêm ${fmt(plan.today)} từ, học tiếp nào!"
+    streak > 1 -> Mood.IDLE to "${fmt(streak)} ngày liên tiếp rồi, giữ nhịp nhé!"
+    else -> Mood.IDLE to "Hôm nay học tiếp nhé!"
+}
+
 @Composable
 private fun TodayScreen(m: AppModel) = Page {
     val version = m.store.version
@@ -231,18 +284,22 @@ private fun TodayScreen(m: AppModel) = Page {
     val plan = remember(version, settings) { m.store.plan() }
     val due = remember(version) { m.store.due().size }
     val left = remember(version, settings.target) { m.store.fresh(pool).size }
-    Panel(Modifier.rise()) {
-        Title(if (plan.over) "Ngày ${plan.day + 1}" else "Ngày ${plan.day + 1} trên ${settings.days}")
-        Spacer(Modifier.height(24.dp))
-        CountUp(if (plan.need > 0) plan.need else plan.today, Huge, MaterialTheme.colorScheme.primary)
-        Text(when { plan.need > 0 -> "từ mới còn lại hôm nay"; plan.done >= settings.target -> "từ mới hôm nay, đã hết danh sách"; else -> "từ mới hôm nay, đủ chỉ tiêu rồi" }, Modifier.padding(top = 8.dp))
-        Spacer(Modifier.height(24.dp))
-        Bar(share(plan.today, plan.quota))
-        Soft("Đã học ${fmt(plan.today)} trên ${fmt(plan.quota)} từ, ôn ${fmt(m.store.log().reviewed)} lượt", Modifier.padding(top = 8.dp))
-        Spacer(Modifier.height(24.dp))
-        if (left > 0) BigButton("Học ${minOf(20, left)} từ tiếp theo", Modifier.fillMaxWidth()) { m.learn(pool) }
-        Spacer(Modifier.height(8.dp))
-        BigButton("Ôn ${fmt(due)} từ", Modifier.fillMaxWidth(), due > 0, main = false) { m.review(m.dict.words) }
+    val (mood, hello) = remember(version, settings) { greeting(plan, due, m.store.streak()) }
+    Column {
+        Guide(m, mood, hello)
+        Panel(Modifier.rise()) {
+            Title(if (plan.over) "Ngày ${plan.day + 1}" else "Ngày ${plan.day + 1} trên ${settings.days}")
+            Spacer(Modifier.height(24.dp))
+            CountUp(if (plan.need > 0) plan.need else plan.today, Huge, MaterialTheme.colorScheme.primary)
+            Text(when { plan.need > 0 -> "từ mới còn lại hôm nay"; plan.done >= settings.target -> "từ mới hôm nay, đã hết danh sách"; else -> "từ mới hôm nay, đủ chỉ tiêu rồi" }, Modifier.padding(top = 8.dp))
+            Spacer(Modifier.height(24.dp))
+            Bar(share(plan.today, plan.quota))
+            Soft("Đã học ${fmt(plan.today)} trên ${fmt(plan.quota)} từ, ôn ${fmt(m.store.log().reviewed)} lượt", Modifier.padding(top = 8.dp))
+            Spacer(Modifier.height(24.dp))
+            if (left > 0) BigButton("Học ${minOf(20, left)} từ tiếp theo", Modifier.fillMaxWidth()) { m.learn(pool) }
+            Spacer(Modifier.height(8.dp))
+            BigButton("Ôn ${fmt(due)} từ", Modifier.fillMaxWidth(), due > 0, main = false) { m.review(m.dict.words) }
+        }
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Heading("Lịch học")
@@ -309,7 +366,10 @@ private fun TopicsScreen(m: AppModel) {
             OutlinedTextField(m.query, { m.query = it }, Modifier.fillMaxWidth().padding(top = 16.dp), placeholder = { Text("Tìm từ Anh hoặc Việt") }, singleLine = true, shape = Medium)
         }
         if (m.query.isNotBlank()) {
-            if (hits.isEmpty()) item { Text("Không có “${m.query.trim()}” trong danh sách. Thử dạng gốc, ví dụ “go” thay cho “went”.", Modifier.padding(top = 16.dp)) }
+            if (hits.isEmpty()) item {
+                Mascot(Mood.SAD, Modifier.padding(top = 24.dp))
+                Text("Nghé không tìm thấy “${m.query.trim()}”. Thử dạng gốc, ví dụ “go” thay cho “went”.", Modifier.padding(top = 12.dp))
+            }
             itemsIndexed(hits, { _, w -> w.index }) { i, w -> WordRow(m, w, Modifier.rise(i)) }
         } else {
             var order = 0
@@ -414,6 +474,10 @@ private fun ProgressScreen(m: AppModel) = Page {
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Heading("Giao diện")
+        Choice("Nền sáng hoặc tối", listOf("auto" to "Theo máy", "light" to "Sáng", "dark" to "Tối"), s.theme) { v -> store.update { it.copy(theme = v) } }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Heading("Kế hoạch")
         Choice("Mục tiêu", Store.TARGETS.map { it to "${fmt(it)} từ" }, s.target) { v -> store.update { it.copy(target = v) } }
         Choice("Số ngày", listOf(30, 45, 60, 90, 180).let { if (s.days in it) it else (it + s.days).sorted() }.map { it to "$it ngày" }, s.days) { v -> store.update { it.copy(days = v) } }
@@ -488,8 +552,9 @@ private fun StudyScreen(m: AppModel, s: Session) = Box(Modifier.fillMaxSize()) {
         if (phase == Phase.RIGHT) { delay(850); s.next() }
     }
 
-    Box(Modifier.fillMaxSize().safeDrawingPadding(), Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = 640.dp).fillMaxSize().padding(16.dp), Arrangement.spacedBy(16.dp)) {
+    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), Alignment.TopCenter) {
+        val pet = if (maxHeight < 640.dp) 64.dp else 96.dp
+        Column(Modifier.widthIn(max = 640.dp).fillMaxSize().padding(16.dp)) {
             Row(Modifier.heightIn(min = 48.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
                 Row(Modifier.clip(Medium).clickable { m.closeSession() }.heightIn(min = 48.dp).padding(end = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                     Icon(painterResource(if (end) R.drawable.ic_back else R.drawable.ic_close), null)
@@ -497,6 +562,11 @@ private fun StudyScreen(m: AppModel, s: Session) = Box(Modifier.fillMaxSize()) {
                 }
                 Bar(share(s.done, s.total), Modifier.weight(1f))
                 if (!end) Text("${s.done}/${s.total}")
+            }
+            Spacer(Modifier.height(8.dp))
+            if (!end) {
+                val (mood, text) = prompt(frame.step!!, phase, turn)
+                Guide(m, mood, text, size = pet, verdict = when (phase) { Phase.RIGHT -> true; Phase.WRONG -> false; else -> null })
             }
             AnimatedContent(
                 frame, Modifier.weight(1f), label = "card",
@@ -516,10 +586,24 @@ private fun StudyScreen(m: AppModel, s: Session) = Box(Modifier.fillMaxSize()) {
                     if (f.word == null) Finish(m, f.session) else Card(m, f, live = f == frame, answer) { answer = it }
                 }
             }
+            Spacer(Modifier.height(16.dp))
             key(frame) { Controls(m, s, frame, answer) }
         }
     }
     if (end && s.added + s.known + s.done > 0) Confetti()
+}
+
+private fun prompt(step: Step, phase: Phase, turn: Int): Pair<Mood, String> = when (phase) {
+    Phase.RIGHT -> Mood.HAPPY to listOf("Đúng rồi!", "Chuẩn luôn!", "Giỏi quá!")[turn % 3]
+    Phase.WRONG -> Mood.SAD to "Chưa đúng, lát nữa mình hỏi lại nhé"
+    Phase.REVEALED -> Mood.IDLE to "Bạn có nhớ đúng không?"
+    else -> when (step) {
+        Step.NEW -> Mood.IDLE to "Từ mới đây, nghe thử nhé"
+        Step.PICK_MEANING -> Mood.THINK to "Từ này nghĩa là gì?"
+        Step.PICK_WORD -> Mood.THINK to "Từ này tiếng Anh là gì?"
+        Step.TYPE -> Mood.THINK to "Gõ từ tiếng Anh nào"
+        Step.FLIP -> Mood.THINK to "Còn nhớ từ này không?"
+    }
 }
 
 private class Last(var phase: Phase)
@@ -539,10 +623,7 @@ private fun Card(m: AppModel, f: Frame, live: Boolean, answer: String, onAnswer:
     LaunchedEffect(phase) { if (phase == Phase.REVEALED) { turned.animateTo(90f, tween(150, easing = FastOutLinearInEasing)); back = true; turned.snapTo(-90f); turned.animateTo(0f, tween(300, easing = Swift)) } }
 
     Panel(Modifier.fillMaxSize().shake(phase == Phase.WRONG).graphicsLayer { rotationY = turned.value; cameraDistance = 16 * density }) {
-        Row {
-            Soft(when (f.step) { Step.NEW -> "Từ mới"; Step.PICK_MEANING -> "Chọn nghĩa đúng"; Step.PICK_WORD -> "Chọn từ tiếng Anh"; Step.TYPE -> "Gõ từ tiếng Anh"; else -> "Ôn lại" }, Modifier.weight(1f))
-            Soft(TOPICS.getValue(w.topic))
-        }
+        Soft(TOPICS.getValue(w.topic))
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
             if (hideWord) {
                 Text(w.meaning, Modifier.rise(1), style = TitleStyle)
@@ -564,12 +645,7 @@ private fun Card(m: AppModel, f: Frame, live: Boolean, answer: String, onAnswer:
                 }
                 if (f.step == Step.NEW || back) Text(w.meaning, Modifier.rise(3), style = MeaningStyle, color = MaterialTheme.colorScheme.primary)
             }
-            if (phase == Phase.RIGHT || phase == Phase.WRONG) {
-                val right = phase == Phase.RIGHT
-                val color = if (right) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error
-                Row(Modifier.rise(0, pop = true), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { DrawnMark(right, color); Text(if (right) "Đúng rồi" else "Chưa đúng", style = ButtonStyle, color = color) }
-                if (!right && f.step == Step.TYPE) Text(w.text, Modifier.rise(2, pop = true), style = MeaningStyle, color = MaterialTheme.colorScheme.primary)
-            }
+            if (phase == Phase.WRONG && f.step == Step.TYPE) Text(w.text, Modifier.rise(2, pop = true), style = MeaningStyle, color = MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -619,6 +695,7 @@ private fun Finish(m: AppModel, s: Session) {
     Panel(Modifier.fillMaxSize()) {
         Soft("Xong một lượt")
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+            Mascot(Mood.CHEER, size = 128.dp)
             CountUp(if (s.review) s.total else s.added + s.known, Huge, MaterialTheme.colorScheme.primary)
             Text(if (s.review) "từ đã ôn" else "từ thêm vào vốn từ")
             Text(
