@@ -20,6 +20,11 @@ class Speaker(private val context: Context) {
     private var warned = false
 
     fun speak(index: Int, rate: Float) {
+        if (offsets[index] == offsets[index + 1]) { // bản dựng tạm chưa đủ tiếng
+            player?.reset()
+            Toast.makeText(context, R.string.no_audio, Toast.LENGTH_SHORT).show()
+            return
+        }
         val audio = context.getSystemService(AudioManager::class.java)
         if (audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) {
             if (!warned) Toast.makeText(context, R.string.muted, Toast.LENGTH_LONG).show()

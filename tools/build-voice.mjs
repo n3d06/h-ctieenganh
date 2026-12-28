@@ -1,7 +1,7 @@
 // Tạo giọng đọc cho mọi từ trong data.js bằng Kokoro-82M (Apache 2.0).
 // Chuẩn bị: npm i --ignore-scripts kokoro-js kokoro-q8-shards; cần ffmpeg có libopus.
 //   node tools/build-voice.mjs make <node_modules> <thư mục tạm> <phần> <số phần> [số từ]
-//   node tools/build-voice.mjs pack <thư mục tạm>     -> android/app/src/main/assets/voice.{bin,idx}
+//   node tools/build-voice.mjs pack <thư mục tạm> [partial]  -> android/app/src/main/assets/voice.{bin,idx}
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -15,7 +15,7 @@ const [mode, ...args] = process.argv.slice(2);
 
 if (mode === "pack") {
   const out = path.join(root, "android/app/src/main/assets"), parts = [], sizes = Buffer.alloc(words.length * 4);
-  words.forEach((w, i) => { const b = fs.readFileSync(path.join(args[0], `${i}.ogg`)); parts.push(b); sizes.writeInt32BE(b.length, i * 4); });
+  words.forEach((w, i) => { const f = path.join(args[0], `${i}.ogg`), b = args[1] === "partial" && !fs.existsSync(f) ? Buffer.alloc(0) : fs.readFileSync(f); parts.push(b); sizes.writeInt32BE(b.length, i * 4); });
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, "voice.bin"), Buffer.concat(parts));
   fs.writeFileSync(path.join(out, "voice.idx"), sizes);

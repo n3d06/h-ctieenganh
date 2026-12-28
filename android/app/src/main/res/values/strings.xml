@@ -1,4 +1,5 @@
 <resources>
     <string name="muted">Âm lượng media đang tắt, hãy bấm phím tăng âm lượng</string>
     <string name="cannot_play">Không phát được tiếng, hãy bấm loa lần nữa</string>
+    <string name="no_audio">Từ này chưa có tiếng đọc trong bản này</string>
 </resources>
