@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -83,7 +85,8 @@ private val Face = FontFamily(
     Font(R.font.be_vietnam_600, FontWeight.SemiBold), Font(R.font.be_vietnam_700, FontWeight.Bold),
 )
 private fun type(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) =
-    TextStyle(fontFamily = Face, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight, letterSpacing = 0.sp, fontFeatureSettings = "tnum")
+    TextStyle(fontFamily = Face, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight, letterSpacing = 0.sp, fontFeatureSettings = "tnum",
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None))
 private val Huge = type(64, 64, FontWeight.Bold)
 private val WordStyle = type(44, 52, FontWeight.Bold)
 private val TitleStyle = type(28, 36, FontWeight.Bold)
@@ -127,6 +130,7 @@ class AppModel(val dict: Dictionary, val store: Store, private val speak: (Int, 
     fun buzz(kind: Buzz) { if (store.settings.vibrate) vibrate(kind) }
     fun learn(pool: List<Word>) { buzz(Buzz.TAP); session = Session.learn(dict, store, pool) }
     fun review(pool: List<Word>) { buzz(Buzz.TAP); session = Session.review(dict, store, pool) }
+    fun quiz(pool: List<Word>) { buzz(Buzz.TAP); session = Session.quiz(dict, store, pool) }
     fun closeSession() { hush(); store.save(); session = null }
 }
 
@@ -156,47 +160,58 @@ fun App(m: AppModel?) {
     }
 }
 
-@Composable
-private fun Home(m: AppModel) = Column(Modifier.fillMaxSize()) {
-    AnimatedContent(
-        Place(m.tab, m.topic), Modifier.weight(1f).statusBarsPadding(), label = "page",
-        transitionSpec = {
-            val dir = if (targetState.depth > initialState.depth) 1 else -1
-            (slideInHorizontally(tween(350, easing = Swift)) { dir * it / 5 } + fadeIn(tween(250))) togetherWith (slideOutHorizontally(tween(250)) { -dir * it / 5 } + fadeOut(tween(150)))
-        },
-    ) { place ->
-        when {
-            place.topic != null -> TopicScreen(m, place.topic)
-            place.tab == Tab.TODAY -> TodayScreen(m)
-            place.tab == Tab.PROGRESS -> ProgressScreen(m)
-            else -> TopicsScreen(m)
-        }
-    }
-    BottomBar(m)
-}
+/** Phần mép trên và mép dưới bị thanh trạng thái và thanh điều hướng che. */
+private val LocalEdges = compositionLocalOf { PaddingValues(0.dp) }
+private val BarHeight = 64.dp
 
 @Composable
-private fun BottomBar(m: AppModel) = Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-    Column(Modifier.navigationBarsPadding()) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val width = maxWidth / Tab.entries.size
-            val x by animateDpAsState(width * m.tab.ordinal, spring(0.75f, Spring.StiffnessMediumLow), label = "tab")
-            Box(Modifier.offset(x = x).width(width).padding(horizontal = 24.dp).height(4.dp).background(Solid, RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp)))
-            Row(Modifier.selectableGroup()) {
-                Tab.entries.forEach { t ->
-                    val on = m.tab == t
-                    val color by animateColorAsState(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, label = "tint")
-                    val lift by animateFloatAsState(if (on) 1.1f else 1f, spring(0.4f, Spring.StiffnessMedium), label = "lift")
-                    Column(
-                        Modifier.weight(1f).selectable(on, role = Role.Tab) { m.tab = t; m.topic = null }.padding(top = 12.dp, bottom = 8.dp),
-                        Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally,
-                    ) {
-                        Icon(painterResource(t.icon), null, Modifier.graphicsLayer { scaleX = lift; scaleY = lift }, tint = color)
-                        Text(t.label, color = color, style = Note, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
-                    }
-                }
+private fun pagePadding() = LocalEdges.current.let { PaddingValues(16.dp, it.calculateTopPadding() + 16.dp, 16.dp, it.calculateBottomPadding() + 24.dp) }
+
+@Composable
+private fun Home(m: AppModel) = Box(Modifier.fillMaxSize()) {
+    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val bottom = BarHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val back = MaterialTheme.colorScheme.background
+    CompositionLocalProvider(LocalEdges provides PaddingValues(top = top, bottom = bottom)) {
+        AnimatedContent(
+            Place(m.tab, m.topic), Modifier.fillMaxSize().edgeBlur(top + 16.dp, bottom + 32.dp), label = "page",
+            transitionSpec = {
+                val dir = if (targetState.depth > initialState.depth) 1 else -1
+                (slideInHorizontally(tween(350, easing = Swift)) { dir * it / 5 } + fadeIn(tween(250))) togetherWith (slideOutHorizontally(tween(250)) { -dir * it / 5 } + fadeOut(tween(150)))
+            },
+        ) { place ->
+            when {
+                place.topic != null -> TopicScreen(m, place.topic)
+                place.tab == Tab.TODAY -> TodayScreen(m)
+                place.tab == Tab.PROGRESS -> ProgressScreen(m)
+                else -> TopicsScreen(m)
             }
+        }
+    }
+    Box(Modifier.fillMaxWidth().height(top + 16.dp).background(Brush.verticalGradient(listOf(back.copy(alpha = 0.8f), back.copy(alpha = 0f)))))
+    Box(
+        Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(bottom + 32.dp)
+            .background(Brush.verticalGradient(0f to back.copy(alpha = 0f), 0.5f to back.copy(alpha = if (canBlur) 0.7f else 0.95f), 1f to back.copy(alpha = if (canBlur) 0.9f else 1f))),
+        Alignment.TopCenter,
+    ) { BottomBar(m, Modifier.padding(top = 32.dp)) }
+}
+
+/** Chỉ có biểu tượng, nổi trên nội dung mờ dần; mục đang mở có nền bo tròn trượt theo. */
+@Composable
+private fun BottomBar(m: AppModel, modifier: Modifier) = BoxWithConstraints(modifier.widthIn(max = 400.dp).fillMaxWidth().padding(horizontal = 24.dp).height(BarHeight)) {
+    val width = maxWidth / Tab.entries.size
+    val x by animateDpAsState(width * m.tab.ordinal, spring(0.7f, Spring.StiffnessMediumLow), label = "tab")
+    val pill = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f)
+    Box(Modifier.offset(x = x).width(width).fillMaxHeight(), Alignment.Center) { Box(Modifier.size(72.dp, 48.dp).background(pill, RoundedCornerShape(24.dp))) }
+    Row(Modifier.fillMaxSize().selectableGroup()) {
+        Tab.entries.forEach { t ->
+            val on = m.tab == t
+            val color by animateColorAsState(if (on) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant, label = "tint")
+            val lift by animateFloatAsState(if (on) 1.1f else 1f, spring(0.4f, Spring.StiffnessMedium), label = "lift")
+            Box(
+                Modifier.weight(1f).fillMaxHeight().selectable(on, remember { MutableInteractionSource() }, null, role = Role.Tab) { m.buzz(Buzz.TAP); m.tab = t; m.topic = null },
+                Alignment.Center,
+            ) { Icon(painterResource(t.icon), t.label, Modifier.graphicsLayer { scaleX = lift; scaleY = lift }, tint = color) }
         }
     }
 }
@@ -210,9 +225,16 @@ private fun BottomBar(m: AppModel) = Surface(color = MaterialTheme.colorScheme.s
 private fun BigButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, main: Boolean = true, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val colors = if (main) ButtonDefaults.buttonColors(Solid, Color.White) else ButtonDefaults.buttonColors(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurface)
-    Button(onClick, modifier.heightIn(min = 48.dp).pressable(source), enabled, Medium, colors, contentPadding = PaddingValues(16.dp, 12.dp), interactionSource = source) {
+    Button(onClick, modifier.heightIn(min = 48.dp).pressable(source), enabled, Medium, colors, contentPadding = PaddingValues(12.dp), interactionSource = source) {
         Text(text, style = ButtonStyle, textAlign = TextAlign.Center)
     }
+}
+
+/** Hai kiểu ôn: lật thẻ các từ đến hạn, hoặc trắc nghiệm (hết từ đến hạn thì lấy từ đã học). */
+@Composable
+private fun ReviewButtons(m: AppModel, pool: List<Word>, due: Int, canQuiz: Boolean) = Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(8.dp)) {
+    BigButton("Ôn ${fmt(due)} từ", Modifier.weight(1f).fillMaxHeight(), due > 0, main = false) { m.review(pool) }
+    BigButton("Trắc nghiệm", Modifier.weight(1f).fillMaxHeight(), canQuiz, main = false) { m.quiz(pool) }
 }
 
 @Composable
@@ -235,7 +257,7 @@ private fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScop
 
 @Composable
 private fun Page(content: @Composable ColumnScope.() -> Unit) = Box(Modifier.fillMaxSize().imePadding(), Alignment.TopCenter) {
-    Column(Modifier.widthIn(max = 640.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(32.dp), content = content)
+    Column(Modifier.widthIn(max = 640.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(pagePadding()), Arrangement.spacedBy(32.dp), content = content)
 }
 
 /** Nghé đứng trên mép khung bên dưới, lời nói ở bên phải. Chạm vào thì Nghé nhảy. */
@@ -298,7 +320,7 @@ private fun TodayScreen(m: AppModel) = Page {
             Spacer(Modifier.height(24.dp))
             if (left > 0) BigButton("Học ${minOf(20, left)} từ tiếp theo", Modifier.fillMaxWidth()) { m.learn(pool) }
             Spacer(Modifier.height(8.dp))
-            BigButton("Ôn ${fmt(due)} từ", Modifier.fillMaxWidth(), due > 0, main = false) { m.review(m.dict.words) }
+            ReviewButtons(m, m.dict.words, due, m.store.countLearned(m.dict.words) > 0)
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -331,28 +353,29 @@ private fun DayGrid(m: AppModel, plan: Plan) {
     val from = maxOf(0, minOf(plan.day - 14, s.days - 30))
     val count = minOf(30, maxOf(s.days, plan.day + 1) - from)
     val done = (0..plan.day).count { m.store.log(start.plusDays(it.toLong())).fresh >= dayQuota(s) }
-    Column(Modifier.clearAndSetSemantics { contentDescription = "Hôm nay là ngày ${plan.day + 1}. Đã có $done ngày học đủ chỉ tiêu." }, Arrangement.spacedBy(4.dp)) {
-        (from until from + count).chunked(10).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    BoxWithConstraints(Modifier.clearAndSetSemantics { contentDescription = "Hôm nay là ngày ${plan.day + 1}. Đã có $done ngày học đủ chỉ tiêu." }) {
+        val cols = if (maxWidth < 480.dp) 6 else 10 // 30 ô luôn chia hết thành các hàng đầy
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { (from until from + count).chunked(cols).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { k ->
                     val n = m.store.log(start.plusDays(k.toLong())).fresh
                     val part = share(n, dayQuota(s))
                     val fill = remember { Animatable(0f) }
                     LaunchedEffect(part) { fill.animateTo(if (part > 0) maxOf(0.12f, part) else 0f, tween(500, (k - from) * 25, Swift)) }
                     Box(
-                        Modifier.weight(1f).height(40.dp).rise((k - from) / 3).clip(Small).background(MaterialTheme.colorScheme.surfaceVariant)
-                            .then(if (k == plan.day) Modifier.border(2.dp, MaterialTheme.colorScheme.onBackground, Small) else Modifier),
+                        Modifier.weight(1f).aspectRatio(1f).rise((k - from) / 3).clip(Medium).background(MaterialTheme.colorScheme.surfaceVariant)
+                            .then(if (k == plan.day) Modifier.border(2.dp, MaterialTheme.colorScheme.onBackground, Medium) else Modifier),
                     ) {
                         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(fill.value).background(if (part >= 1f) Solid else MaterialTheme.colorScheme.primaryContainer))
                         Text(
-                            "${k + 1}", Modifier.align(Alignment.Center), style = Note, maxLines = 1, softWrap = false, fontWeight = if (k == plan.day) FontWeight.SemiBold else null,
+                            "${k + 1}", Modifier.align(Alignment.Center), style = Body, maxLines = 1, softWrap = false, fontWeight = if (k == plan.day) FontWeight.SemiBold else null,
                             color = if (part >= 1f) Color.White else if (part > 0 || k == plan.day) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
-                repeat(10 - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
             }
-        }
+        } }
     }
 }
 
@@ -360,7 +383,7 @@ private fun DayGrid(m: AppModel, plan: Plan) {
 @Composable
 private fun TopicsScreen(m: AppModel) {
     val hits = remember(m.query) { m.dict.search(m.query) }
-    LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = PaddingValues(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = pagePadding()) {
         item {
             Title("${m.dict.byTopic.size} chủ đề")
             OutlinedTextField(m.query, { m.query = it }, Modifier.fillMaxWidth().padding(top = 16.dp), placeholder = { Text("Tìm từ Anh hoặc Việt") }, singleLine = true, shape = Medium)
@@ -398,7 +421,7 @@ private fun TopicScreen(m: AppModel, topic: String) {
     val learned = remember(version) { m.store.countLearned(list) }
     val fresh = remember(version) { m.store.fresh(list).size }
     val due = remember(version) { m.store.due(list).size }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = pagePadding()) {
         item {
             Row(Modifier.clip(Medium).clickable { m.topic = null }.heightIn(min = 48.dp).padding(end = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_back), null, tint = MaterialTheme.colorScheme.primary)
@@ -407,9 +430,9 @@ private fun TopicScreen(m: AppModel, topic: String) {
             Title(TOPICS.getValue(topic), Modifier.padding(top = 8.dp))
             Soft("Đã học ${fmt(learned)} trên ${fmt(list.size)} từ", Modifier.padding(top = 4.dp, bottom = 12.dp))
             Bar(share(learned, list.size))
-            Row(Modifier.padding(top = 16.dp, bottom = 16.dp), Arrangement.spacedBy(8.dp)) {
-                BigButton("Học ${minOf(20, fresh)} từ", Modifier.weight(1f), fresh > 0) { m.learn(list) }
-                BigButton("Ôn ${fmt(due)} từ", Modifier.weight(1f), due > 0, main = false) { m.review(list) }
+            Column(Modifier.padding(vertical = 16.dp), Arrangement.spacedBy(8.dp)) {
+                BigButton("Học ${minOf(20, fresh)} từ", Modifier.fillMaxWidth(), fresh > 0) { m.learn(list) }
+                ReviewButtons(m, list, due, learned > 0)
             }
         }
         itemsIndexed(list, { _, w -> w.index }) { i, w -> WordRow(m, w, Modifier.rise(i)) }
@@ -654,7 +677,7 @@ private fun Card(m: AppModel, f: Frame, live: Boolean, answer: String, onAnswer:
 private fun Controls(m: AppModel, s: Session, f: Frame, answer: String) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     val phase = s.phase
     if (f.word == null) {
-        if (remember { s.remaining() } > 0) BigButton(if (s.review) "Ôn tiếp" else "Học tiếp", Modifier.fillMaxWidth()) { if (s.review) m.review(s.pool) else m.learn(s.pool) }
+        if (remember { s.remaining() } > 0) BigButton(if (s.quiz) "Làm tiếp" else if (s.review) "Ôn tiếp" else "Học tiếp", Modifier.fillMaxWidth()) { if (s.quiz) m.quiz(s.pool) else if (s.review) m.review(s.pool) else m.learn(s.pool) }
         return@Column
     }
     s.options.forEachIndexed { i, o ->
@@ -691,7 +714,7 @@ private fun Controls(m: AppModel, s: Session, f: Frame, answer: String) = Column
 @Composable
 private fun Finish(m: AppModel, s: Session) {
     val need = remember { m.store.plan().need }
-    val left = remember { s.remaining() }
+    val left = remember { if (s.review) m.store.due(s.pool).size else s.remaining() }
     Panel(Modifier.fillMaxSize()) {
         Soft("Xong một lượt")
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
@@ -699,7 +722,7 @@ private fun Finish(m: AppModel, s: Session) {
             CountUp(if (s.review) s.total else s.added + s.known, Huge, MaterialTheme.colorScheme.primary)
             Text(if (s.review) "từ đã ôn" else "từ thêm vào vốn từ")
             Text(
-                if (s.review) (if (left > 0) "Còn ${fmt(left)} từ cần ôn." else "Hết từ cần ôn hôm nay.")
+                (if (s.quiz) "Đúng ngay lần đầu ${s.total - s.wrong.size} trên ${s.total} từ. " else "") + if (s.review) (if (left > 0) "Còn ${fmt(left)} từ cần ôn." else "Hết từ cần ôn hôm nay.")
                 else "Trong đó ${fmt(s.known)} từ bạn đã biết. " + if (need > 0) "Còn ${fmt(need)} từ nữa là đủ hôm nay." else "Bạn đã đủ số từ của hôm nay.",
             )
             if (s.gained.isNotEmpty()) {

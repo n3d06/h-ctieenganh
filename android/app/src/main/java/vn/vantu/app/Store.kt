@@ -54,6 +54,7 @@ class Store(private val dict: Dictionary, file: File, private val today: () -> L
         val d = today().toEpochDay()
         return list.filter { w -> mark(w)?.let { it.due <= d } == true }.sortedBy { mark(it)!!.box }
     }
+    fun isDue(w: Word) = mark(w)?.let { it.due <= today().toEpochDay() } == true
     fun log(day: LocalDate = today()): DayLog { version; return logs[day.toString()] ?: DayLog() }
 
     fun set(w: Word, box: Int, reviewed: Boolean = false) {
@@ -62,6 +63,12 @@ class Store(private val dict: Dictionary, file: File, private val today: () -> L
         val l = log()
         logs[today().toString()] = DayLog(l.fresh + if (firstTime) 1 else 0, l.reviewed + if (reviewed) 1 else 0)
         if (settings.start.isEmpty()) settings = settings.copy(start = today().toString(), updated = now())
+        changed()
+    }
+
+    fun countReview() {
+        val l = log()
+        logs[today().toString()] = DayLog(l.fresh, l.reviewed + 1)
         changed()
     }
 

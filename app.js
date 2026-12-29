@@ -202,6 +202,8 @@ function greet(p, d) {
   return ["idle", k > 1 ? `${fmt(k)} ngày liên tiếp rồi, giữ nhịp nhé!` : "Hôm nay học tiếp nhé!"];
 }
 
+const reviewBtns = (at, d, pool) => `<div class="pair"><button data-act="review${at}" ${d ? "" : "disabled"}>Ôn ${fmt(d)} từ</button><button data-act="quiz${at}" ${pool.some(learned) ? "" : "disabled"}>Trắc nghiệm</button></div>`;
+
 // ---------- Trang ----------
 let view = "hom-nay", topic = null, query = "", shown = 60, filter = "all";
 const main = $("#main");
@@ -220,7 +222,7 @@ const pages = {
         <div class="count"><div class="big">${count(p.need || p.n)}</div><p>${p.need ? "từ mới còn lại hôm nay" : p.done >= S.meta.target ? "từ mới hôm nay, đã hết danh sách" : "từ mới hôm nay, đủ chỉ tiêu rồi"}</p></div>
         <div class="meter">${bar(Math.min(100, pct(p.n, p.quota)))}<p class="note">Đã học ${fmt(p.n)} trên ${fmt(p.quota)} từ, ôn ${fmt(l.r)} lượt</p></div>
         <div class="acts">${fresh(p.list).length ? `<button class="go" data-act="learn">Học ${Math.min(20, fresh(p.list).length)} từ tiếp theo</button>` : ""}
-        <button data-act="review" ${d ? "" : "disabled"}>Ôn ${fmt(d)} từ</button></div>
+        ${reviewBtns("", d, W)}</div>
       </section></div>
       <div class="side">
         <section><h2>Lịch học</h2><div class="days">${cells.join("")}</div><p class="note">Ô đầy là ngày học đủ ${fmt(base)} từ mới. Ô có viền là hôm nay.</p></section>
@@ -305,7 +307,7 @@ function topicPage() {
   const L = filter === "new" ? a.filter(o => !learned(o)) : filter === "done" ? a.filter(learned) : a;
   main.innerHTML = `<div class="top"><button class="plain" data-act="topics">${BACK}Tất cả chủ đề</button><h1>${TNAME[topic]}</h1>
     <p class="soft">Đã học ${fmt(c)} trên ${fmt(a.length)} từ</p>
-    <div class="acts">${f ? `<button class="go" data-act="learn-topic">Học ${Math.min(20, f)} từ tiếp theo</button>` : ""}<button data-act="review-topic" ${d ? "" : "disabled"}>Ôn ${fmt(d)} từ</button>
+    <div class="acts">${f ? `<button class="go" data-act="learn-topic">Học ${Math.min(20, f)} từ tiếp theo</button>` : ""}${reviewBtns("-topic", d, a)}
       <select id="filter" aria-label="Lọc từ" style="width:auto">${[["all", "Tất cả từ"], ["new", "Chưa học xong"], ["done", "Đã học"]].map(([v, t]) => `<option value="${v}" ${v === filter ? "selected" : ""}>${t}</option>`).join("")}</select></div></div>
     ${L.length ? rows(L.slice(0, shown)) : "<p>Chưa có từ nào ở mục này.</p>"}
     ${L.length > shown ? `<button data-act="more">Xem thêm ${Math.min(60, L.length - shown)} từ</button>` : ""}`;
@@ -329,7 +331,7 @@ main.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const act = {
     learn: () => startLearn(plan().list), review: () => startReview(W),
-    "learn-topic": () => startLearn(byTopic[topic]), "review-topic": () => startReview(byTopic[topic]),
+    "learn-topic": () => startLearn(byTopic[topic]), "review-topic": () => startReview(byTopic[topic]), quiz: () => startQuiz(W), "quiz-topic": () => startQuiz(byTopic[topic]),
     test: () => say("Hello, nice to meet you."), topics: () => { topic = null; render(); enter(main, -1); }, more: () => { shown += 60; topicPage(); },
     async export() {
       const code = JSON.stringify(S);
@@ -362,6 +364,19 @@ function startReview(pool) {
   const a = due(pool).slice(0, 40);
   if (!a.length) return toast("Không có từ nào cần ôn lúc này");
   open({ q: a.map(o => ({ o, k: "flip" })), total: a.length, done: 0, learned: 0, known: 0, got: [], pct: 0, wrong: new Set(), again: () => startReview(pool), pool, review: true });
+}
+// Trắc nghiệm 20 từ, xen kẽ chọn nghĩa và chọn từ. Ưu tiên từ đến hạn, còn chỗ thì lấy thêm từ đã học
+function startQuiz(pool) {
+  const d = due(pool), has = new Set(d), a = [...d, ...shuffle(pool.filter(o => learned(o) && !has.has(o)))].slice(0, 20);
+  if (!a.length) return toast("Hãy học vài từ trước đã");
+  open({ q: shuffle(a).map((o, i) => ({ o, k: i % 2 ? "pickEn" : "pick" })), total: a.length, done: 0, learned: 0, known: 0, got: [], pct: 0, wrong: new Set(), again: () => startQuiz(pool), pool, review: true, quiz: true });
+}
+function record(o, ok) {
+  const box = S.w[o.w]?.[0] ?? 0, failed = session.wrong.has(o.w);
+  if (!ok) { S.w[o.w] = [Math.min(box, 1), dnum(), now()]; return save(shard(o.w)); } // vẫn tính là đã học, chỉ ôn lại từ đầu
+  today().r++;
+  if (!failed && S.w[o.w]?.[1] > dnum()) return save("meta"); // làm trước hạn thì không đẩy lịch ôn ra xa hơn
+  setWord(o, failed ? 1 : Math.min(7, Math.max(1, box + 1)));
 }
 function open(s) { if (!session) opener = document.activeElement; session = s; study.hidden = false; document.body.style.overflow = "hidden"; study.innerHTML = ""; move(study, [{ opacity: 0, transform: "translateY(48px)" }, { opacity: 1, transform: "none" }], 350); step(); }
 function close() { session = null; hush(); study.hidden = true; study.innerHTML = ""; document.body.style.overflow = ""; render(); enter(main); (opener?.isConnected ? opener : main).focus(); }
@@ -432,7 +447,8 @@ function settle(ok) { // chấm xong một câu gõ hoặc chọn từ
   if (it.k === "type" && !ok) { a.hidden = false; a.innerHTML = `<p class="mean" lang="en">${esc(o.w)}</p>`; move(a, POP, 350); }
   if (!ok) move($(".card", study), SHAKE, 420, { easing: "linear" });
   say(o.w);
-  if (it.k === "pick") { if (!S.w[o.w]) setWord(o, 0); }
+  if (s.review) record(o, ok);
+  else if (it.k === "pick") { if (!S.w[o.w]) setWord(o, 0); }
   else if (ok) { setWord(o, 1); s.learned++; s.got.push(o); }
   else setWord(o, 0);
   if (ok) s.auto = setTimeout(() => { if (session === s && s.lock && s.q[0] === it) next(true); }, 750);
@@ -446,10 +462,10 @@ function finish() {
   study.innerHTML = `<div class="bartop"><button data-k="exit">${BACK}Về trang chính</button>${bar(100)}<span></span></div>
     <div class="desk fit"><section class="panel card"><div class="kind">Xong một lượt</div><div class="body">${nghe("cheer", 128)}
     <div class="count"><div class="big">${count(total)}</div><p>${s.review ? "từ đã ôn" : "từ thêm vào vốn từ"}</p></div>
-    <p>${s.review ? (more ? `Còn ${fmt(more)} từ cần ôn.` : "Hết từ cần ôn hôm nay.") : `Trong đó ${fmt(s.known)} từ bạn đã biết. ${p.need ? `Còn ${fmt(p.need)} từ nữa là đủ hôm nay.` : "Bạn đã đủ số từ của hôm nay."}`}</p>
+    <p>${s.quiz ? `Đúng ngay lần đầu ${s.total - s.wrong.size} trên ${s.total} từ. ` : ""}${s.review ? (more ? `Còn ${fmt(more)} từ cần ôn.` : "Hết từ cần ôn hôm nay.") : `Trong đó ${fmt(s.known)} từ bạn đã biết. ${p.need ? `Còn ${fmt(p.need)} từ nữa là đủ hôm nay.` : "Bạn đã đủ số từ của hôm nay."}`}</p>
     ${s.got.length ? `<div><h2>Từ vừa học</h2><div class="got">${s.got.map(o => `<button data-say="${esc(o.w)}" lang="en">${esc(o.w)}</button>`).join("")}</div></div>` : ""}
     ${wrong.length ? `<div><h2>Từ hay sai</h2><div class="miss">${wrong.map(o => `<div class="line">${sayBtn(o.w)}<span><b>${esc(o.w)}</b> ${esc(o.vi)}</span></div>`).join("")}</div></div>` : ""}</div></section>
-    <div id="ctrl"><div class="ctrl one">${more ? `<button class="go" data-k="again">${s.review ? "Ôn tiếp" : "Học tiếp"} <kbd>Enter</kbd></button>` : ""}</div></div></div>`;
+    <div id="ctrl"><div class="ctrl one">${more || s.quiz ? `<button class="go" data-k="again">${s.quiz ? "Làm tiếp" : s.review ? "Ôn tiếp" : "Học tiếp"} <kbd>Enter</kbd></button>` : ""}</div></div></div>`;
   move($(".bartop i", study), [{ width: was + "%" }, { width: "100%" }], 500);
   move($(".card", study), [{ opacity: 0, transform: "translateY(48px) scale(.94)" }, { opacity: 1, transform: "none" }], 500);
   cascade(study.querySelectorAll(".got button, .miss .line"), POP, 45, 350, 40);
@@ -482,9 +498,7 @@ function act(k) {
     return $("[data-k=good]", study).focus();
   }
   if (k === "bad" || k === "good") {
-    const box = S.w[o.w]?.[0] ?? 0, failed = s.wrong.has(o.w);
-    if (k === "good") { today().r++; setWord(o, failed ? 1 : Math.min(7, Math.max(1, box + 1))); } else { // vẫn tính là đã học, chỉ ôn lại từ đầu
-      S.w[o.w] = [Math.min(box, 1), dnum(), now()]; save(shard(o.w)); }
+    record(o, k === "good");
     return next(k === "good");
   }
   if (k === "check") { const v = $("#ti").value.trim(); if (!v) return $("#ti").focus(); const n = x => x.toLowerCase().replace(/[^a-z]/g, ""); return settle(n(v) === n(o.w)); }

@@ -28,8 +28,12 @@ svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; s
 .note { font-size: 14px; color: var(--soft); max-width: 62ch }
 .big { font-size: 64px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent) }
 
-header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--edge); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 max(16px, calc((100vw - 1056px) / 2)) }
+header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 max(16px, calc((100vw - 1056px) / 2)) }
 .brand { font-weight: 600; font-size: 18px; color: inherit; text-decoration: none }
+/* Mờ dần về phía mép: bốn lớp mờ chồng nhau, lớp càng mạnh càng sát mép */
+.haze { position: absolute; inset: 0 0 -24px; z-index: -1; pointer-events: none; --to: top; background: linear-gradient(to var(--to), transparent, color-mix(in srgb, var(--bg) 70%, transparent) 50%, color-mix(in srgb, var(--bg) 90%, transparent)) }
+.haze i { position: absolute; inset: 0; --b: 2px; -webkit-backdrop-filter: blur(var(--b)); backdrop-filter: blur(var(--b)); -webkit-mask: linear-gradient(to var(--to), transparent var(--s, 0%), #000 calc(var(--s, 0%) + 25%)); mask: linear-gradient(to var(--to), transparent var(--s, 0%), #000 calc(var(--s, 0%) + 25%)) }
+.haze i:nth-child(2) { --b: 4px; --s: 20% } .haze i:nth-child(3) { --b: 8px; --s: 40% } .haze i:nth-child(4) { --b: 16px; --s: 60% }
 nav { position: relative; display: flex; gap: 24px }
 nav a { color: var(--soft); text-decoration: none; padding: 16px 0; font-weight: 500; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 8px; transition: color .2s }
 nav a[aria-current] { color: var(--accent) }
@@ -45,20 +49,21 @@ main { max-width: 1088px; margin: 0 auto; padding: 32px 16px 48px }
 .count { display: grid; gap: 8px }
 .acts { display: flex; flex-wrap: wrap; gap: 8px }
 .task .acts { display: grid }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
 .side { display: grid; gap: 32px }
 .side section { display: grid; gap: 12px }
 
 .bar { height: 8px; background: var(--fill); border-radius: var(--r-s); overflow: hidden }
 .bar i { display: block; height: 100%; border-radius: var(--r-s); background: var(--solid); transform-origin: left }
 .meter { display: grid; gap: 8px }
-.days { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px }
-.days span { position: relative; height: 40px; display: grid; place-items: center; border-radius: var(--r-s); background: var(--fill); overflow: hidden; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--soft) }
+.days { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px }
+.days span { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--r-m); background: var(--fill); overflow: hidden; line-height: 1; font-variant-numeric: tabular-nums; color: var(--soft) }
 .days i { position: absolute; inset: auto 0 0; background: var(--tint); transform-origin: bottom }
 .days b { position: relative; font-weight: 400 }
 .days .some { color: var(--ink) }
 .days .full { color: #fff }
 .days .full i { background: var(--solid) }
-.days .now { box-shadow: inset 0 0 0 2px var(--ink) }
+.days .now::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--ink); border-radius: inherit }
 .days .now b { font-weight: 600 }
 .stage { display: grid; grid-template-columns: 8em minmax(0, 1fr) 4em; gap: 12px; align-items: center }
 
@@ -145,10 +150,19 @@ label { display: grid; gap: 4px; font-weight: 500 }
   .figs div > span { font-size: 14px }
 }
 @media (max-width: 620px) {
-  header { position: static; padding-block: 12px; border: 0 }
-  nav { position: fixed; inset: auto 0 0; z-index: 6; background: var(--paper); border-top: 1px solid var(--edge); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding-bottom: env(safe-area-inset-bottom) }
-  nav a { flex-direction: column; gap: 4px; padding: 12px 4px 8px; font-size: 14px }
-  .pip { top: 0; bottom: auto; border-radius: 0 0 var(--r-s) var(--r-s) }
+  html { scroll-padding-bottom: 104px }
+  header { position: static; padding-block: 12px }
+  .haze { position: fixed; inset: auto 0 0; height: calc(104px + env(safe-area-inset-bottom)); z-index: 5; --to: bottom }
+  nav { position: fixed; inset: auto 24px env(safe-area-inset-bottom); z-index: 6; max-width: 352px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 }
+  nav a { height: 64px; padding: 0; z-index: 1 }
+  nav a[aria-current] { color: var(--ink) }
+  nav a svg { transition: transform .3s var(--ease) }
+  nav a[aria-current] svg { transform: scale(1.1) }
+  nav a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .pip { inset: 8px auto auto 0; height: 48px; background: none }
+  .pip::before { content: ""; position: absolute; inset: 0 calc(50% - 36px); border-radius: 24px; background: color-mix(in srgb, var(--ink) 12%, transparent) }
+  .days { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  .top .pair { width: 100% }
   main { padding: 8px 16px 96px }
   .words li { grid-template-columns: 48px minmax(0, 1fr) auto }
   .words li > span:nth-of-type(1) { grid-column: 2/-1; grid-row: 2 }

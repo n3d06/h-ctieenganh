@@ -11,7 +11,7 @@ enum class Exit { DONE, KNOWN, BACK }
 enum class Phase { ASK, REVEALED, RIGHT, WRONG, END }
 
 /** Một lượt học 20 từ mới hoặc ôn tối đa 40 từ. */
-class Session private constructor(private val dict: Dictionary, private val store: Store, val pool: List<Word>, val review: Boolean) {
+class Session private constructor(private val dict: Dictionary, private val store: Store, val pool: List<Word>, val review: Boolean, val quiz: Boolean = false) {
     private class Item(var word: Word, val step: Step)
 
     private val queue = ArrayDeque<Item>()
@@ -82,10 +82,15 @@ class Session private constructor(private val dict: Dictionary, private val stor
 
     fun grade(remembered: Boolean) {
         if (phase != Phase.REVEALED) return
-        val w = word
-        if (remembered) store.set(w, if (w in wrong) 1 else ((store.mark(w)?.box ?: 0) + 1).coerceIn(1, 7), reviewed = true)
-        else store.forget(w)
+        record(word, remembered)
         advance(remembered)
+    }
+
+    private fun record(w: Word, remembered: Boolean) {
+        if (!remembered) return store.forget(w)
+        val box = store.mark(w)?.box ?: 0
+        // làm trắc nghiệm trước hạn thì không đẩy lịch ôn ra xa hơn
+        if (w !in wrong && !store.isDue(w)) store.countReview() else store.set(w, if (w in wrong) 1 else (box + 1).coerceIn(1, 7), reviewed = true)
     }
 
     fun choose(i: Int) { if (phase == Phase.ASK && i in options.indices) { chosen = i; settle(options[i] === word) } }
@@ -99,7 +104,8 @@ class Session private constructor(private val dict: Dictionary, private val stor
 
     private fun settle(ok: Boolean) {
         val w = word
-        if (step == Step.PICK_MEANING) { if (store.mark(w) == null) store.set(w, 0) }
+        if (review) record(w, ok)
+        else if (step == Step.PICK_MEANING) { if (store.mark(w) == null) store.set(w, 0) }
         else if (ok) { store.set(w, 1); added++; gained += w }
         else store.set(w, 0)
         phase = if (ok) Phase.RIGHT else Phase.WRONG
@@ -107,7 +113,7 @@ class Session private constructor(private val dict: Dictionary, private val stor
 
     fun next() { if (phase == Phase.RIGHT) advance(true) else if (phase == Phase.WRONG) advance(false) }
 
-    fun remaining() = if (review) store.due(pool).size else store.fresh(pool).size
+    fun remaining() = if (quiz) store.countLearned(pool) else if (review) store.due(pool).size else store.fresh(pool).size
 
     companion object {
         fun learn(dict: Dictionary, store: Store, pool: List<Word>): Session? {
@@ -123,6 +129,17 @@ class Session private constructor(private val dict: Dictionary, private val stor
             s.spare += fresh.drop(20).take(60)
             s.begin()
             return s
+        }
+
+        /** Trắc nghiệm 20 từ, xen kẽ chọn nghĩa và chọn từ. Ưu tiên từ đến hạn, còn chỗ thì lấy thêm từ đã học. */
+        fun quiz(dict: Dictionary, store: Store, pool: List<Word>): Session? {
+            val due = store.due(pool)
+            val words = (due + (pool.filter(store::learned) - due.toSet()).shuffled()).take(20)
+            if (words.isEmpty()) return null
+            return Session(dict, store, pool, review = true, quiz = true).apply {
+                words.shuffled().forEachIndexed { i, w -> queue += Item(w, if (i % 2 == 0) Step.PICK_MEANING else Step.PICK_WORD) }
+                begin()
+            }
         }
 
         fun review(dict: Dictionary, store: Store, pool: List<Word>): Session? {

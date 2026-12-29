@@ -77,6 +77,38 @@ class AppTest {
         assertEquals(Phase.END, few.phase)
     }
 
+    @Test fun quizKeepsSchedule() {
+        val st = store()
+        assertNull(Session.quiz(dict, st, dict.words))
+        finishLesson(st)
+        // chưa đến hạn: đúng thì lịch giữ nguyên, sai thì ôn lại
+        val early = Session.quiz(dict, st, dict.words)!!
+        assertEquals(20, early.total); assertTrue(early.review && early.quiz)
+        val slip = early.word
+        val before = dict.words.take(20).associateWith { st.mark(it)!!.due }
+        early.choose(early.options.indexOfFirst { it !== slip }); assertEquals(Phase.WRONG, early.phase); assertTrue(st.isDue(slip)); early.next()
+        val steps = mutableSetOf<Step>()
+        while (early.phase != Phase.END) { steps += early.step; early.choose(early.options.indexOf(early.word)); early.next() }
+        assertEquals(setOf(Step.PICK_MEANING, Step.PICK_WORD), steps)
+        assertEquals(setOf(slip), early.wrong.toSet()); assertEquals(20, st.log().reviewed); assertEquals(20, st.log().fresh)
+        dict.words.take(20).forEach { assertEquals(1, st.mark(it)!!.box); if (it !== slip) assertEquals(before[it], st.mark(it)!!.due) }
+        // đến hạn: đúng thì lên mức
+        day = day.plusDays(1)
+        val onTime = Session.quiz(dict, st, dict.words)!!
+        while (onTime.phase != Phase.END) { onTime.choose(onTime.options.indexOf(onTime.word)); onTime.next() }
+        dict.words.take(20).forEach { assertEquals(2, st.mark(it)!!.box) }
+        assertTrue(st.due().isEmpty())
+    }
+
+    @Test @Config(sdk = [35]) fun blurShaderCompiles() {
+        assertNotNull(EdgeBlur().effect(1080f, 2400f, 100f, 300f, 72f))
+        val st = store(); finishLesson(st)
+        val m = AppModel(dict, st, { _, _ -> }, {}, {})
+        ui.setContent { AppTheme { App(m) } }
+        hardwareShot("blur")
+        ui.runOnIdle { m.tab = Tab.TOPICS }; hardwareShot("blurtopics")
+    }
+
     @Test fun savesAndRestores() {
         val st = store(); finishLesson(st); st.save()
         val until = System.currentTimeMillis() + 5000
@@ -110,6 +142,22 @@ class AppTest {
         File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** Chụp qua bộ vẽ phần cứng giả lập để thấy cả hiệu ứng mờ. */
+    private fun hardwareShot(name: String) {
+        val dir = System.getenv("SHOTS") ?: return
+        System.setProperty("robolectric.pixelCopyRenderMode", "hardware")
+        ui.waitForIdle()
+        val v = ui.activity.window.decorView
+        val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        val thread = android.os.HandlerThread("copy").apply { start() }
+        val done = java.util.concurrent.CountDownLatch(1)
+        ui.runOnUiThread { android.view.PixelCopy.request(ui.activity.window, b, { done.countDown() }, android.os.Handler(thread.looper)) }
+        org.robolectric.Shadows.shadowOf(thread.looper).idle()
+        assertTrue(done.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        thread.quit()
+    }
+
     private fun walk(suffix: String) {
         val said = mutableListOf<String>()
         val buzzes = mutableListOf<Buzz>()
@@ -133,19 +181,27 @@ class AppTest {
         ui.waitForIdle()
         assertEquals(1, m.session!!.added)
         ui.runOnIdle { m.closeSession() }
-        ui.onNodeWithText("Chủ đề").performClick(); shot("topics$suffix")
+        ui.onNodeWithContentDescription("Chủ đề").performClick(); shot("topics$suffix")
         ui.onNode(hasSetTextAction()).performTextInput("nhà bếp")
         ui.onNodeWithText("kitchen").assertExists()
         ui.onNode(hasSetTextAction()).performTextReplacement("qqqq"); ui.onNodeWithText("Nghé không tìm thấy", substring = true).assertExists(); shot("none$suffix")
         ui.runOnIdle { m.query = ""; m.topic = "anuong" }
         ui.onNodeWithText("Ăn uống").assertExists(); shot("topic$suffix")
-        ui.onNodeWithText("Tiến độ").performClick(); shot("progress$suffix")
-        ui.onNodeWithText("Nghe thử").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("Tiến độ").performClick(); shot("progress$suffix")
+        tap("Nghe thử")
         assertEquals("vocabulary", said.last())
         val n = buzzes.size
-        ui.onNodeWithText("Rung khi bấm và khi trả lời").performScrollTo().performClick()
+        tap("Rung khi bấm và khi trả lời")
         ui.runOnIdle { m.buzz(Buzz.TAP) }
         assertEquals(n, buzzes.size)
+    }
+
+    /** Cuộn tới mục rồi đẩy lên khỏi thanh điều hướng, như người dùng vẫn làm. */
+    private fun tap(text: String) {
+        ui.onNodeWithText(text).performScrollTo()
+        ui.onNode(hasScrollAction()).performTouchInput { swipeUp(centerY, centerY - 300f, 600) }
+        ui.waitForIdle()
+        ui.onNodeWithText(text).performClick()
     }
 
     private fun motion(suffix: String) {
@@ -188,9 +244,14 @@ class AppTest {
         ui.onNodeWithText("49 chủ đề").assertExists()
         ui.runOnIdle { ui.activity.onBackPressedDispatcher.onBackPressed() }
         ui.onNodeWithText("Lịch học").assertExists()
+        ui.onNodeWithText("Trắc nghiệm").performScrollTo().performClick()
+        ui.onNodeWithText("0/20").assertExists(); shot("quiz$suffix")
+        ui.runOnIdle { val q = m.session!!; q.choose(q.options.indexOfFirst { it !== q.word }); q.next(); while (q.phase != Phase.END) { q.choose(q.options.indexOf(q.word)); q.next() } }
+        ui.onNodeWithText("Đúng ngay lần đầu 19 trên 20 từ", substring = true).assertExists(); shot("quizend$suffix")
+        ui.onNodeWithText("Về trang chính").performClick()
         val system = dark
-        ui.onNodeWithText("Tiến độ").performClick()
-        ui.onNodeWithText("Theo máy").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("Tiến độ").performClick()
+        tap("Theo máy")
         val other = if (system == true) "Sáng" else "Tối"
         ui.onNodeWithText(other).performClick()
         ui.waitForIdle()
